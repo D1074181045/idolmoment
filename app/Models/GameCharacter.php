@@ -31,7 +31,6 @@ class GameCharacter extends Model
     /**
      * 遊戲角色倍率
      *
-     *
      */
     public function CharacterUpMag() {
         return $this->hasOne('App\Models\CharacterUpMag', 'character_name', 'en_name');

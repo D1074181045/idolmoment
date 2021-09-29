@@ -21,12 +21,14 @@ class CoolDown extends Model
     protected $fillable = [
         'name',
         'signature',
-        'chat'
+        'activity',
+        'chat',
+        'operating',
+        'cooperation'
     ];
 
     /**
      * 玩家遊戲資料
-     *
      *
      */
     public function GameInfo() {
@@ -49,36 +51,41 @@ class CoolDown extends Model
     }
 
     public function update_signature($add_time) {
-        $this->signature = Carbon::now()->addSeconds($add_time);
-        $this->save();
+        $this->update([
+            'signature' => Carbon::now()->addSeconds($add_time)
+        ]);
 
         return $this->signature;
     }
 
     public function update_activity($add_time) {
-        $this->activity = Carbon::now()->addSeconds($add_time);
-        $this->save();
+        $this->update([
+            'activity' => Carbon::now()->addSeconds($add_time)
+        ]);
 
         return $this->activity;
     }
 
     public function update_chat($add_time) {
-        $this->chat = Carbon::now()->addSeconds($add_time);
-        $this->save();
+        $this->update([
+            'chat' => Carbon::now()->addSeconds($add_time)
+        ]);
 
         return $this->chat;
     }
 
     public function update_operating($add_time) {
-        $this->operating = Carbon::now()->addSeconds($add_time);
-        $this->save();
+        $this->update([
+            'operating' => Carbon::now()->addSeconds($add_time)
+        ]);
 
         return $this->operating;
     }
 
     public function update_cooperation($add_time) {
-        $this->cooperation = Carbon::now()->addSeconds($add_time);
-        $this->save();
+        $this->update([
+            'cooperation' => Carbon::now()->addSeconds($add_time)
+        ]);
 
         return $this->cooperation;
     }

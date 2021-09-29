@@ -31,6 +31,8 @@ class UserController extends Controller
         return 'username';
     }
 
+    public int $decayMinutes = 3;
+
     /**
      * 登入訊息
      *
@@ -45,6 +47,7 @@ class UserController extends Controller
 
             $this->fireLockoutEvent($request);
             $this->sendLockoutResponse($request);
+            ;
         }
 
         try {
@@ -62,6 +65,15 @@ class UserController extends Controller
 
             if (!$token = JWTAuth::attempt($input_data, $autologin)) {
                 $this->incrementLoginAttempts($request);
+
+                if (method_exists($this,'hasTooManyLoginAttempts') &&
+                    $this->hasTooManyLoginAttempts($request)) {
+
+                    return response()->json([
+                        'status' => 0,
+                        'message' => "登入失敗，已達" . $this->maxAttempts() . "次，請稍後再登入。"
+                    ], 400);
+                }
 
                 return response()->json([
                     'status' => 0,

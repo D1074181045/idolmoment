@@ -44,6 +44,7 @@ class GameInfo extends Model
      *
      * @param $query
      * @param string $username
+     * @return integer
      */
     public function scopeUserGameInfoBuilt($query, string $username) {
         return $query->where('name', '=', $username)->count();
@@ -63,7 +64,6 @@ class GameInfo extends Model
 
     /**
      * 新增遊戲資料
-     *
      *
      * @param $query
      * @param array $array
@@ -90,11 +90,23 @@ class GameInfo extends Model
         ]);
     }
 
+    /**
+     * 關聯到like的數量
+     *
+     * @param $type
+     * @return int
+     */
     public function LikeTypeNum($type) {
         return $this->hasMany('App\Models\Like', 'to_name', 'name')
             ->where('type', $type)->count();
     }
 
+    /**
+     * 關聯到目前登入帳號的like type
+     *
+     * @param $from_name
+     * @return int
+     */
     public function SelectedLikeType($from_name) {
         $like = $this->hasMany('App\Models\Like', 'to_name', 'name')
             ->where('from_name', $from_name)
@@ -109,7 +121,6 @@ class GameInfo extends Model
     /**
      * 冷卻
      *
-     *
      */
     public function CoolDown()
     {
@@ -118,7 +129,6 @@ class GameInfo extends Model
 
     /**
      * 關聯遊戲角色
-     *
      *
      */
     public function GameCharacter() {
@@ -166,18 +176,33 @@ class GameInfo extends Model
             return false;
     }
 
+    /**
+     * 更改貼貼
+     *
+     * @param $teetee
+     */
     public function update_teetee($teetee) {
         $this->update([
             'teetee' => $teetee
         ]);
     }
 
+    /**
+     * 更改簽名檔
+     *
+     * @param $signature
+     */
     public function update_signature($signature) {
         $this->update([
             'signature' => $signature
         ]);
     }
 
+    /**
+     * 轉生的屬性調整
+     *
+     * @param $game_character
+     */
     public function rebirth($game_character) {
         $this->update([
             'use_character' => $game_character->en_name,

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -13,16 +14,38 @@ class Like extends Model
 
     protected $table = 'like';
 
+    protected $primaryKey = ['from_name', 'to_name'];
+    public $keyType = 'string';
+    public $incrementing = false;
+
     protected $fillable = [
-        'id',
         'from_name',
         'to_name',
         'type'
     ];
 
+    /**
+     * save this model, must override the function
+     *
+     * @param $query
+     * @return Builder
+     */
+    protected function setKeysForSaveQuery($query)
+    {
+        if(is_array($this->primaryKey)) {
+            foreach($this->primaryKey as $pk) {
+                $query->where($pk, '=', $this->{$pk});
+            }
+            return $query;
+        } else {
+            return parent::setKeysForSaveQuery($query);
+        }
+    }
+
     public function updateType($type) {
-        $this->type = $type;
-        $this->save();
+        $this->update([
+            'type' => $type
+        ]);
     }
 
     public function scopeCreateLike($query, $opposite_name, $type) {
