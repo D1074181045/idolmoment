@@ -47,7 +47,7 @@ try {
             })
             return response;
         },
-        function () {
+        function (error) {
             router.app.$nextTick(() => {
                 router.app.$refs.loading.finish(false);
             })

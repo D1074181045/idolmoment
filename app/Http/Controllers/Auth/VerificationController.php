@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Tymon\JWTAuth\Facades\JWTAuth;
+use Vinkla\Hashids\Facades\Hashids;
 
 class VerificationController extends Controller
 {
@@ -109,14 +110,20 @@ class VerificationController extends Controller
             if ($request->user() != JWTAuth::parseToken()->authenticate()) {
                 throw new JWTException;
             }
+            $id = Hashids::decode($request->route('id'));
 
-            if (!hash_equals((string)$request->route('id'), (string)$request->user()->getKey())) {
+            if (!count($id) || !hash_equals((string)$id[0], (string)$request->user()->getKey())) {
                 throw new AuthorizationException;
             }
 
             if (!hash_equals((string)$request->route('hash'), sha1($request->user()->getEmailForVerification()))) {
                 throw new AuthorizationException;
             }
+
+            if (!$request->hasValidSignature(true)) {
+                throw new AuthorizationException;
+            }
+
         } catch (JWTException $e) {
             return response()->json([
                 'status' => 2,

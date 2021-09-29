@@ -18,10 +18,6 @@ class User extends Authenticatable implements JWTSubject
 
     protected $table = 'users';
 
-    protected $primaryKey = 'name';
-    public $keyType = 'string';
-    public $incrementing = false;
-
     protected $fillable = [
         'name',
         'email',
@@ -37,7 +33,7 @@ class User extends Authenticatable implements JWTSubject
      */
     public function GameInfo()
     {
-        return $this->hasOne('App\Models\GameInfo', 'name');
+        return $this->hasOne('App\Models\GameInfo', 'name', 'name');
     }
 
     /**

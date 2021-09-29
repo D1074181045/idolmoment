@@ -14,7 +14,9 @@ class CreateUsersTable extends Migration
     public function up()
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->string('name', 15)->comment('使用者名稱')->primary();
+            $table->id();
+
+            $table->string('name', 15)->comment('使用者名稱')->unique();
             $table->string('password')->comment('密碼');
             $table->string('email')->nullable()->unique();
             $table->timestamp('email_verified_at')->nullable();

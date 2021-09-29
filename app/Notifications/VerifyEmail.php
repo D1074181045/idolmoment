@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Auth\Notifications\VerifyEmail as Notification;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\URL;
+use Vinkla\Hashids\Facades\Hashids;
 
 class VerifyEmail extends Notification
 {
@@ -25,7 +26,7 @@ class VerifyEmail extends Notification
             'verification.verify',
             Carbon::now()->addMinutes(Config::get('auth.verification.expire', 60)),
             [
-                'id' => $notifiable->getKey(),
+                'id' => Hashids::encode($notifiable->getKey()),
                 'hash' => sha1($notifiable->getEmailForVerification()),
             ]
         );
