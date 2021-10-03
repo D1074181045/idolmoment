@@ -33,13 +33,13 @@ class UpdateUserPasswordRequest extends FormRequest
     {
         return [
             //
-            'old_password.required' => '錯誤：舊密碼為空',
-            'old_password.min' => '錯誤：舊密碼必須介於8~32字元之間',
-            'old_password.max' => '錯誤：舊密碼必須介於8~32字元之間',
-            'new_password.required' => '錯誤：新密碼為空',
-            'new_password.min' => '錯誤：新密碼必須介於8~32字元之間',
-            'new_password.max' => '錯誤：新密碼必須介於8~32字元之間',
-            'new_password.confirmed' => '錯誤：二次密碼需相同',
+            'old_password.required' => '舊密碼為空',
+            'old_password.min' => '舊密碼必須介於8~32字元之間',
+            'old_password.max' => '舊密碼必須介於8~32字元之間',
+            'new_password.required' => '新密碼為空',
+            'new_password.min' => '新密碼必須介於8~32字元之間',
+            'new_password.max' => '新密碼必須介於8~32字元之間',
+            'new_password.confirmed' => '二次密碼未相同',
         ];
     }
 }

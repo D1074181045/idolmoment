@@ -44,6 +44,16 @@
                 />
             </div>
 
+            <div class="form-group row">
+                <label class="col-md-4 col-form-label text-md-right">驗證碼</label>
+
+                <div class="col-md-6" style="display: flex">
+                    <input class="form-control" style="margin-right: 10px;height: 100%;" v-on:input="ban_register"
+                           :class="disabled_class(captcha_disabled)" v-model="captcha"/>
+                    <img :src="captcha_src" style="border-radius: 0.25rem;" v-on:click="captcha_reset">
+                </div>
+            </div>
+
             <div class="form-group row mb-0">
                 <div class="col-md-8 offset-md-4">
                     <button id="register" name="register" type="button" disabled class="btn btn-primary"
@@ -72,10 +82,13 @@ export default {
             username: "",
             password: "",
             password_confirmation: "",
+            captcha: "",
+            captcha_src: `/captcha?t=${Date.now()}`,
             password_show: false,
             username_disabled: true,
             password_disabled: true,
             register_disabled: true,
+            captcha_disabled: true,
             registering: false
         }
     },
@@ -101,10 +114,15 @@ export default {
         ban_register: function () {
             this.username_disabled = !this.between(this.username.length, 5, 15);
             this.password_disabled = this.password !== this.password_confirmation || !this.between(this.password.length, 8, 32);
-            this.register_disabled = this.username_disabled || this.password_disabled;
+            this.captcha_disabled = this.captcha.length <= 0;
+            this.register_disabled = this.username_disabled || this.password_disabled || this.captcha_disabled;
         },
         back: function () {
             this.$router.push({name: 'login'});
+        },
+        captcha_reset: function () {
+            this.captcha = "";
+            this.captcha_src = `/captcha?t=${Date.now()}`;
         },
         register_click: function () {
             if (this.register_disabled)
@@ -117,7 +135,8 @@ export default {
             axios.post(url, {
                 username: this.username,
                 password: this.password,
-                password_confirmation: this.password_confirmation
+                password_confirmation: this.password_confirmation,
+                captcha: this.captcha
             }).then((res) => {
                 if (res.status) {
                     this.$router.push({name: 'login'});
@@ -125,8 +144,9 @@ export default {
             }).catch(() => {
                 this.username = this.password = this.password_confirmation = "";
                 this.registering = false;
+                this.captcha_reset();
                 this.ban_register();
-            })
+            });
         },
     }
 }

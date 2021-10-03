@@ -33,9 +33,9 @@ class CreateProfileRequest extends FormRequest
     {
         return [
             //
-            'nickname.required' => '錯誤：暱稱為空',
-            'nickname.regex' => '錯誤：暱稱不能有特殊字元',
-            'nickname.max' => '錯誤：暱稱超過12字元'
+            'nickname.required' => '暱稱為空',
+            'nickname.regex' => '暱稱包含特殊字元',
+            'nickname.max' => '暱稱超過12字元'
         ];
     }
 }

@@ -33,6 +33,16 @@
             </div>
 
             <div class="form-group row">
+                <label class="col-md-4 col-form-label text-md-right">驗證碼</label>
+
+                <div class="col-md-6" style="display: flex">
+                    <input class="form-control" style="margin-right: 10px;height: 100%;" v-on:input="ban_login"
+                           :class="disabled_class(captcha_disabled)" v-model="captcha"/>
+                    <img :src="captcha_src" style="border-radius: 0.25rem;" v-on:click="captcha_reset">
+                </div>
+            </div>
+
+            <div class="form-group row">
                 <div class="col-md-6 offset-md-4">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" v-model="autologin">
@@ -70,10 +80,13 @@ export default {
         return {
             username: "",
             password: "",
+            captcha: "",
+            captcha_src: `/captcha?t=${Date.now()}`,
             autologin: false,
             password_show: false,
             username_disabled: true,
             password_disabled: true,
+            captcha_disabled: true,
             login_disabled: true,
             logging: false
         }
@@ -99,13 +112,18 @@ export default {
         ban_login: function () {
             this.username_disabled = this.username.length <= 0;
             this.password_disabled = this.password.length <= 0;
-            this.login_disabled = this.username_disabled || this.password_disabled;
+            this.captcha_disabled = this.captcha.length <= 0;
+            this.login_disabled = this.username_disabled || this.password_disabled || this.captcha_disabled;
         },
         to_register: function () {
             this.$router.push({name: 'register'});
         },
         to_forgot_pwd: function () {
             this.$router.push({name: 'forgot.password'});
+        },
+        captcha_reset: function () {
+            this.captcha = "";
+            this.captcha_src = `/captcha?t=${Date.now()}`;
         },
         login_click: function () {
             if (this.login_disabled)
@@ -118,7 +136,8 @@ export default {
             axios.post(url, {
                 username: this.username,
                 password: this.password,
-                autologin: this.autologin
+                autologin: this.autologin,
+                captcha: this.captcha
             }).then((res) => {
                 if (res.status) {
                     localStorage.token = res.token;
@@ -127,6 +146,7 @@ export default {
             }).catch(() => {
                 this.password = "";
                 this.autologin = this.logging = false;
+                this.captcha_reset();
                 this.ban_login();
             });
         }

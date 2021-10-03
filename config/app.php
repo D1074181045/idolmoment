@@ -168,6 +168,7 @@ return [
         */
         Tymon\JWTAuth\Providers\LaravelServiceProvider::class,
         Vinkla\Hashids\HashidsServiceProvider::class,
+        Mews\Captcha\CaptchaServiceProvider::class,
 
         /*
          * Application Service Providers...

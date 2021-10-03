@@ -54,14 +54,23 @@ class UserController extends Controller
             $this->validate($request, [
                 'username' => ['required'],
                 'password' => ['required'],
-                'autologin' => ['required']
+                'autologin' => ['required'],
+                'captcha' => ['required'],
             ]);
 
             $username = strtolower($request->post('username'));
             $password = $request->post('password');
             $autologin = filter_var($request->post('autologin'), FILTER_VALIDATE_BOOLEAN);
+            $captcha = $request->post('captcha');
 
             $input_data = ['name' => $username, 'password' => $password];
+
+            if (!captcha_check($captcha)) {
+                return response()->json([
+                    'status' => 0,
+                    'message' => "驗證碼錯誤"
+                ], 400);
+            }
 
             if (!$token = JWTAuth::attempt($input_data, $autologin)) {
                 $this->incrementLoginAttempts($request);
@@ -77,7 +86,7 @@ class UserController extends Controller
 
                 return response()->json([
                     'status' => 0,
-                    'message' => "錯誤：登入失敗，帳號或密碼不正確。"
+                    'message' => "登入失敗，帳號或密碼不正確。"
                 ], 400);
             }
 
@@ -111,7 +120,7 @@ class UserController extends Controller
         } catch (ValidationException $e) {
             return response()->json([
                 'status' => 0,
-                'message' => "錯誤：使用者名稱或密碼為空。"
+                'message' => "使用者名稱或密碼或驗證碼為空。"
             ], 400);
         }
     }
@@ -126,6 +135,14 @@ class UserController extends Controller
     {
         $username = strtolower($request->post('username'));
         $password = $request->post('password');
+        $captcha = $request->post('captcha');
+
+        if (!captcha_check($captcha)) {
+            return response()->json([
+                'status' => 0,
+                'message' => "驗證碼錯誤"
+            ], 400);
+        }
 
         $user = User::query()->BuildUser([
             'username' => $username,
@@ -135,7 +152,7 @@ class UserController extends Controller
         if (!$user->wasRecentlyCreated) {
             return response()->json([
                 'status' => 0,
-                'message' => "錯誤：使用者 $user->name 已註冊"
+                'message' => "使用者 $user->name 已註冊"
             ], 400);
         }
 
@@ -159,7 +176,7 @@ class UserController extends Controller
 
         $user = $request->user();
 
-        if (!Auth::guard('web')->validate(['name' => $user->name, 'password' => $old_password])) {
+        if (!Auth::validate(['name' => $user->name, 'password' => $old_password])) {
             return response()->json([
                 'status' => 0,
                 'message' => "密碼修改失敗，舊密碼不正確"
@@ -187,7 +204,7 @@ class UserController extends Controller
         if (!Auth::check()) {
             return response()->json([
                 'status' => 0,
-                'message' => "錯誤：建立失敗，尚未登入"
+                'message' => "建立失敗，尚未登入"
             ], 400);
         }
 
@@ -197,7 +214,7 @@ class UserController extends Controller
         if (GameInfo::query()->where('nickname', $nickname)->count()) {
             return response()->json([
                 'status' => 0,
-                'message' => "錯誤：建立失敗，已有相同暱稱"
+                'message' => "建立失敗，已有相同暱稱"
             ], 400);
         }
 
@@ -219,7 +236,7 @@ class UserController extends Controller
             // 本次未創建遊戲資料
             return response()->json([
                 'status' => 0,
-                'message' => "錯誤：建立失敗，已創建角色"
+                'message' => "建立失敗，已創建角色"
             ], 400);
         }
 
