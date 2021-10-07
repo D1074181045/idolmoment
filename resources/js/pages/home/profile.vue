@@ -30,12 +30,13 @@
                         <th class="table-info">人氣</th>
                         <td>{{ NumberFormat(opposite_profile.popularity) }}</td>
                         <td>
-                            <Like :like_num="opposite_like_num"
-                                  :dislike_num="opposite_dislike_num"
-                                  :like_select="like_select"
-                                  :like_name="opposite_profile.name"
-                                  :can_seed="true"
-                                  @like_event="like_event"
+                            <Like
+                                :like_num="opposite_like_num"
+                                :dislike_num="opposite_dislike_num"
+                                :like_select="like_select"
+                                :like_name="opposite_profile.name"
+                                :can_seed="true"
+                                v-on:like_event="like_event"
                             />
                         </td>
                     </tr>

@@ -1,8 +1,8 @@
 <template>
     <div style="user-select: none;">
         <div v-if="!captcha_loaded" class="btn-loading captcha-loading captcha-size"></div>
-        <img class="captcha-size" style="border-radius: 0.25rem;" :src="captcha_src" v-on:click="captcha_reset"
-             v-on:load="captcha_loaded = true" :style="captcha_style()"
+        <img class="captcha-size" style="border-radius: 0.25rem;cursor: pointer;" :src="captcha_src" v-on:click="captcha_reset"
+             v-on:load="captcha_loaded_event" :style="captcha_style()"
         />
     </div>
 </template>
@@ -24,6 +24,9 @@ export default {
             return {
                 'display' : this.captcha_loaded ? 'block' : 'none'
             };
+        },
+        captcha_loaded_event: function () {
+            this.captcha_loaded = true;
         },
         captcha_reset: function () {
             this.captcha_loaded = false;
