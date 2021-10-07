@@ -1,7 +1,7 @@
 <template>
     <div style="user-select: none;">
-        <div v-if="!captcha_loaded" class="btn-loading captcha-loading"></div>
-        <img style="border-radius: 0.25rem;height: 100%;" :src="captcha_src" v-on:click="captcha_reset"
+        <div v-if="!captcha_loaded" class="btn-loading captcha-loading captcha-size"></div>
+        <img class="captcha-size" style="border-radius: 0.25rem;" :src="captcha_src" v-on:click="captcha_reset"
              v-on:load="captcha_loaded = true" :style="captcha_style()"
         />
     </div>
@@ -34,9 +34,12 @@ export default {
 </script>
 
 <style scoped>
-    .captcha-loading {
-        height: 100%;
+    .captcha-size {
         width: 130px;
+        height: 39px;
+    }
+
+    .captcha-loading {
         border: 1px #000000 solid;
         border-radius: 0.25rem;
     }
