@@ -38,7 +38,9 @@
                 <div class="col-md-6" style="display: flex">
                     <input class="form-control" style="margin-right: 10px;height: 100%;" v-on:input="ban_login"
                            :class="disabled_class(captcha_disabled)" v-model="captcha"/>
-                    <img :src="captcha_src" style="border-radius: 0.25rem;" v-on:click="captcha_reset">
+                    <Captcha
+                        ref="captcha"
+                    />
                 </div>
             </div>
 
@@ -72,6 +74,7 @@
 import CardFooter from '~/components/CardFooter';
 import LightSwitch from '~/components/LightSwitch';
 import PasswordToggleButton from "~/components/PasswordToggleButton";
+import Captcha from "~/components/Captcha";
 
 import {mapGetters, mapState} from "vuex";
 
@@ -81,20 +84,21 @@ export default {
             username: "",
             password: "",
             captcha: "",
-            captcha_src: `/captcha?t=${Date.now()}`,
             autologin: false,
             password_show: false,
             username_disabled: true,
             password_disabled: true,
             captcha_disabled: true,
             login_disabled: true,
+            captcha_loaded: false,
             logging: false
         }
     },
     components: {
         CardFooter,
         LightSwitch,
-        PasswordToggleButton
+        PasswordToggleButton,
+        Captcha
     },
     computed: {
         ...mapState([
@@ -121,10 +125,6 @@ export default {
         to_forgot_pwd: function () {
             this.$router.push({name: 'forgot.password'});
         },
-        captcha_reset: function () {
-            this.captcha = "";
-            this.captcha_src = `/captcha?t=${Date.now()}`;
-        },
         login_click: function () {
             if (this.login_disabled)
                 return
@@ -146,7 +146,8 @@ export default {
             }).catch(() => {
                 this.password = "";
                 this.autologin = this.logging = false;
-                this.captcha_reset();
+                this.captcha = "";
+                this.$refs.captcha.$emit('reset');
                 this.ban_login();
             });
         }
