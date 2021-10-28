@@ -14,19 +14,19 @@ class UnlockCharacterEvent implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels, UserNameCrypto;
 
-    public $Character;
-    public $username;
+    public $character;
+    public $channel;
 
     /**
      * Create a new event instance.
      *
-     * @param $Character
-     * @param $username
+     * @param $character
+     * @param $channel
      */
-    public function __construct($Character, $username)
+    public function __construct($character, $channel)
     {
-        $this->Character = $Character;
-        $this->username = $username;
+        $this->character = $character;
+        $this->channel = $channel;
     }
 
     /**
@@ -36,7 +36,12 @@ class UnlockCharacterEvent implements ShouldBroadcast
      */
     public function broadcastOn()
     {
-        return new PrivateChannel('unlock-character-channel-' . $this->UserNameEncrypt2($this->username));
+        return new PrivateChannel('unlock-character-channel-' . $this->channel);
+    }
+
+    public function broadcastWith()
+    {
+        return ['character' => $this->character];
     }
 
     public function broadcastAs()

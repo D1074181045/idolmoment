@@ -15,9 +15,9 @@ use App\Other\UserNameCrypto;
 */
 
 Broadcast::channel('unlock-character-channel-{name}', function ($user, $name) {
-    return $user->name === UserNameCrypto::UserNameDecrypt($name);
+    return UserNameCrypto::UserNameEncrypt2($user->name . '|' . $user->logged_at) === $name;
 });
 
 Broadcast::channel('danger-channel-{name}', function ($user, $name) {
-    return $user->name === UserNameCrypto::UserNameDecrypt($name);
+    return UserNameCrypto::UserNameEncrypt2($user->name . '|' . $user->logged_at) === $name;
 });

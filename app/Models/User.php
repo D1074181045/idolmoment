@@ -36,6 +36,11 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasOne('App\Models\GameInfo', 'name', 'name');
     }
 
+    public function CoolDown()
+    {
+        return $this->hasOne('App\Models\CoolDown', 'name', 'name');
+    }
+
     /**
      * 新增使用者
      *

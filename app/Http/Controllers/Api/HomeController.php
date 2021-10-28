@@ -27,7 +27,7 @@ class HomeController extends Controller
 {
     public array $self_character_list = array();
 
-    public string $opposite_name;
+    public string $opposite_channel;
     public array $opposite_character_list = array();
 
     /**
@@ -38,7 +38,7 @@ class HomeController extends Controller
      */
     public function cooperation(Request $request)
     {
-        $cool_down = CoolDown::query()->CurrentLoginUser();
+        $cool_down = $request->user()->CoolDown;
 
         $cooperation_time = $cool_down->cooperation;
 
@@ -77,21 +77,23 @@ class HomeController extends Controller
             ], 400);
         }
 
-        $this->opposite_name = $this->UserNameDecrypt($teetee_info['teetee_name']);
-        $teetee_game_info = GameInfo::query()->find($this->opposite_name);
+        $teetee_game_info = GameInfo::query()->find(
+            $this->UserNameDecrypt($teetee_info['teetee_name'])
+        );
+
+        $this->opposite_channel = $this->UserNameEncrypt2(
+            $teetee_game_info->name . '|' . $teetee_game_info->User->logged_at
+        );
 
         $cooperation = new Cooperation($self_game_info, $teetee_game_info);
+        $cooperation_type = $request->post('cooperation_type');
 
-        switch ($request->post('cooperation_type')) {
+        switch ($cooperation_type) {
             case 'play-ordinary-game':
                 $cooperation->play_ordinary_game();
-
-                $cooperation_time = $cool_down->update_cooperation(90);
                 break;
             case 'play-tacit-game':
                 $cooperation->play_tacit_game();
-
-                $cooperation_time = $cool_down->update_cooperation(100);
                 break;
             default:
                 return response()->json([
@@ -99,6 +101,10 @@ class HomeController extends Controller
                     'message' => '合作活動進行失敗，無此活動'
                 ], 400);
         }
+
+        $cooperation_time = $cool_down->update_cooperation(
+            config("cooldown.cooperation.$cooperation_type")
+        );
 
         unset($cooperation);
 
@@ -129,7 +135,7 @@ class HomeController extends Controller
      */
     public function operating(Request $request)
     {
-        $cool_down = CoolDown::query()->CurrentLoginUser();
+        $cool_down = $request->user()->CoolDown;
 
         $opposite_name_encrypt = $request->post('opposite_name');
         $self_game_info = $cool_down->GameInfo;
@@ -153,8 +159,13 @@ class HomeController extends Controller
             ], 400);
         }
 
-        $this->opposite_name = $this->UserNameDecrypt($opposite_name_encrypt);
-        $opposite_game_info = GameInfo::query()->find($this->opposite_name);
+        $opposite_game_info = GameInfo::query()->find(
+            $this->UserNameDecrypt($opposite_name_encrypt)
+        );
+
+        $this->opposite_channel = $this->UserNameEncrypt2(
+            $opposite_game_info->name . '|' . $opposite_game_info->User->logged_at
+        );
 
         if ($opposite_game_info->graduate) {
             return response()->json([
@@ -165,8 +176,9 @@ class HomeController extends Controller
 
         $self_teetee_name = $this->teetee_info($self_game_info)['teetee_name'];
         $operating = new Operating($opposite_game_info, $self_game_info);
+        $operating_type = $request->post('operating_type');
 
-        switch ($request->post('operating_type')) {
+        switch ($operating_type) {
             case 'send-blade':
                 if ($self_teetee_name === $opposite_name_encrypt) {
                     return response()->json([
@@ -176,9 +188,7 @@ class HomeController extends Controller
                 }
 
                 $information = $operating->send_blade();
-                event(new PromptEvent($opposite_name_encrypt, 'danger', '你收到刀片了'));
-
-                $operating_time = $cool_down->update_operating(160);
+                event(new PromptEvent($this->opposite_channel, 'danger', '你收到刀片了'));
                 break;
             case 'defame':
                 if ($self_teetee_name === $opposite_name_encrypt) {
@@ -189,21 +199,15 @@ class HomeController extends Controller
                 }
 
                 $information = $operating->defame();
-                event(new PromptEvent($opposite_name_encrypt, 'danger', '你被抹黑了'));
-
-                $operating_time = $cool_down->update_operating(160);
+                event(new PromptEvent($this->opposite_channel, 'danger', '你被抹黑了'));
                 break;
             case 'endorse':
                 $information = $operating->endorse();
-                event(new PromptEvent($opposite_name_encrypt, 'success', "你受到偶像 $self_game_info->nickname 的讚賞了"));
-
-                $operating_time = $cool_down->update_operating(120);
+                event(new PromptEvent($this->opposite_channel, 'success', "你受到偶像 $self_game_info->nickname 的讚賞了"));
                 break;
             case 'donate':
                 $information = $operating->donate();
-                event(new PromptEvent($opposite_name_encrypt, 'success', "你收到偶像 $self_game_info->nickname 的斗內了"));
-
-                $operating_time = $cool_down->update_operating(120);
+                event(new PromptEvent($this->opposite_channel, 'success', "你收到偶像 $self_game_info->nickname 的斗內了"));
                 break;
             default:
                 return response()->json([
@@ -211,6 +215,10 @@ class HomeController extends Controller
                     'message' => "操作無效，未有此操作"
                 ], 400);
         }
+
+        $operating_time = $cool_down->update_operating(
+            config("cooldown.operating.$operating_type")
+        );
 
         unset($operating);
 
@@ -354,7 +362,7 @@ class HomeController extends Controller
                 'signature' => ['nullable', 'regex:/^[\x{4e00}-\x{9fa5}a-zA-Z0-9 ]+$/u', 'string', 'max:30']
             ]);
 
-            $cool_down = CoolDown::query()->CurrentLoginUser();
+            $cool_down = $request->user()->CoolDown;
 
             $signature_time = $cool_down->signature;
 
@@ -372,7 +380,9 @@ class HomeController extends Controller
 
             $cool_down->GameInfo->update_signature($signature);
 
-            $signature_time = $cool_down->update_signature(SIGNATURE_DELAY_T);
+            $signature_time = $cool_down->update_signature(
+                config('cooldown.signature')
+            );
 
             $this->signature_unlock_character(strtolower($signature));
 
@@ -412,7 +422,7 @@ class HomeController extends Controller
      */
     public function activity(Request $request)
     {
-        $cool_down = CoolDown::query()->CurrentLoginUser();
+        $cool_down = $request->user()->CoolDown;
 
         $activity_time = $cool_down->activity;
 
@@ -436,33 +446,32 @@ class HomeController extends Controller
         }
 
         $activity = new Activity($self_game_info);
+        $activity_type = $request->post('activity_type');
 
-        switch ($request->post('activity_type')) {
+        switch ($activity_type) {
             case 'adult-live':
                 $activity->adult_live();
 
                 $this->DrawCharacter(['Watson Amelia', 'Houshou Marine'], 20);
-
-                $activity_time = $cool_down->update_activity(60);
                 break;
             case 'live':
                 $activity->live();
 
                 switch ($self_game_info->use_character) {
                     case 'Inugami Korone':
-                        $this->DrawCharacter(['Mori Calliope', 'Shirakami Fubuki', 'Nekomata Okayu'], 6.6);
+                        $this->DrawCharacter(['Mori Calliope', 'Shirakami Fubuki', 'Nekomata Okayu'], 7);
                         break;
                     case 'Usada Pekora':
                         $this->DrawCharacter(['Mori Calliope', 'Shirakami Fubuki', 'Sakuramiko', 'Moona Hoshinova'], 5);
                         break;
                     case 'Shirogane Noel':
-                        $this->DrawCharacter(['Mori Calliope', 'Shirakami Fubuki', 'Shiranui Flare'], 6.6);
+                        $this->DrawCharacter(['Mori Calliope', 'Shirakami Fubuki', 'Shiranui Flare'], 7);
                         break;
                     case 'Mori Calliope':
                         $this->DrawCharacter(['Takanashi Kiara', 'Shirakami Fubuki'], 10);
                         break;
                     case 'Watson Amelia':
-                        $this->DrawCharacter(['Mori Calliope', 'Shirakami Fubuki', 'Gawr Gura'], 6.6);
+                        $this->DrawCharacter(['Mori Calliope', 'Shirakami Fubuki', 'Gawr Gura'], 7);
                         break;
                     case 'Shirakami Fubuki':
                         $this->DrawCharacter(['Mori Calliope', 'Natsuiro Matsuri'], 10);
@@ -471,8 +480,6 @@ class HomeController extends Controller
                         $this->DrawCharacter(['Mori Calliope', 'Shirakami Fubuki'], 10);
                         break;
                 }
-
-                $activity_time = $cool_down->update_activity(45);
                 break;
             case 'do-good-things':
                 $activity->do_good_things();
@@ -482,18 +489,12 @@ class HomeController extends Controller
                         $this->DrawCharacter(['Tokoyami Towa'], 20);
                         break;
                 }
-
-                $activity_time = $cool_down->update_activity(45);
                 break;
             case 'go-to-sleep':
                 $activity->go_to_sleep();
-
-                $activity_time = $cool_down->update_activity(120);
                 break;
             case 'meditation':
                 $activity->meditation();
-
-                $activity_time = $cool_down->update_activity(30);
                 break;
             default:
                 return response()->json([
@@ -501,6 +502,10 @@ class HomeController extends Controller
                     'message' => '活動進行失敗，無此活動'
                 ], 400);
         }
+
+        $activity_time = $cool_down->update_activity(
+            config("cooldown.activity.$activity_type")
+        );
 
         unset($activity);
 
@@ -530,11 +535,13 @@ class HomeController extends Controller
      */
     public function DrawCharacter($character_array, $probability)
     {
-        $max_num = (int)(100 / $probability) - 1;
         try {
-            $rand_int = random_int(0, $max_num);
-            if (isset($character_array[$rand_int])) { // 表示抽到偶像
-                $this->unlock_character($character_array[$rand_int]);
+            $random = random_int(1, 100);
+
+            if ($random <= $probability) { // 表示抽到偶像
+                $rand = random_int(0, count($character_array) - 1);
+
+                $this->unlock_character($character_array[$rand]);
             }
         } catch (Exception $e) {}
     }
@@ -549,7 +556,7 @@ class HomeController extends Controller
     {
         $character_name = $request->post('character_name');
 
-        $self_game_info = GameInfo::CurrentLoginUser();
+        $self_game_info = $request->user()->GameInfo;
 
         if (!$game_character = GameCharacter::query()->find($character_name)) {
             return response()->json([
@@ -623,7 +630,7 @@ class HomeController extends Controller
                 $username = Auth::user()->name;
                 break;
             case 'opposite':
-                $username = $this->opposite_name;
+                $username = explode('|', $this->UserNameDecrypt($this->opposite_channel))[0];
                 break;
             default:
                 return [
@@ -657,7 +664,7 @@ class HomeController extends Controller
 
             return [
                 'status' => 1,
-                'message' => "解鎖新偶像： $tc_name"
+                'message' => "解鎖新偶像：$tc_name"
             ];
 
         } catch (QueryException $e) {
@@ -702,6 +709,10 @@ class HomeController extends Controller
         $self_cool_down = $self_game_info->CoolDown;
         unset($self_cool_down->name);
 
+        $channel = $this->UserNameEncrypt2(
+            $self_game_info->name . '|' . $self_game_info->user->logged_at
+        );
+
         $teetee_info = $this->teetee_info($self_game_info);
 
         $like_num = $self_game_info->LikeTypeNum('like');
@@ -711,6 +722,7 @@ class HomeController extends Controller
 
         return response()->json([
             'status' => 1,
+            'channel' => $channel,
             'email' => $email,
             'email_verify' => $email_verify,
             'like_num' => $like_num,
@@ -772,7 +784,7 @@ class HomeController extends Controller
                 'teetee' => ['nullable', 'regex:/^[\x{4e00}-\x{9fa5}a-zA-Z0-9]+$/u', 'string', 'max:12']
             ]);
 
-            $self_game_info = GameInfo::query()->CurrentLoginUser();
+            $self_game_info = $request->user()->GameInfo;
 
             $self_game_info->update_teetee($request->post('teetee'));
 
@@ -943,7 +955,6 @@ class HomeController extends Controller
      */
     public function get_chats()
     {
-
         $total_chat_messages = ChatRoom::query()->Chat_info();
 
         $show_count = 100;
@@ -973,7 +984,7 @@ class HomeController extends Controller
                 'message' => ['nullable', 'max:255'],
             ]);
 
-            $cool_down = CoolDown::query()->CurrentLoginUser();
+            $cool_down = $request->user()->CoolDown;
 
             $chat_time = $cool_down->chat;
 
@@ -991,7 +1002,9 @@ class HomeController extends Controller
                 'message' => $request->post('message')
             ]);
 
-            $chat_time = $cool_down->update_chat(CHAT_DELAY_T);
+            $chat_time = $cool_down->update_chat(
+                config('cooldown.chat')
+            );
 
             $chat_message->GameInfo;
             $chat_message = $chat_message->toArray();
@@ -1028,10 +1041,18 @@ class HomeController extends Controller
     {
         try {
             if (!empty($this->self_character_list)) {
-                event(new UnlockCharacterEvent($this->self_character_list, Auth::user()->name));
+                $user = Auth::user();
+
+                event(new UnlockCharacterEvent(
+                    $this->self_character_list,
+                    $this->UserNameEncrypt2($user->name . '|' . $user->logged_at)
+                ));
             }
             if (!empty($this->opposite_character_list)) {
-                event(new UnlockCharacterEvent($this->opposite_character_list, $this->opposite_name));
+                event(new UnlockCharacterEvent(
+                    $this->opposite_character_list,
+                    $this->opposite_channel)
+                );
             }
         } catch (Exception $e) {
         }

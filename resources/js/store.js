@@ -32,6 +32,7 @@ const store = new Vuex.Store({
         dislike_num: null,
         email: null,
         email_verify: null,
+        channel: null,
         profile: null,
         cool_down: null,
         teetee_info: null,
@@ -62,6 +63,7 @@ const store = new Vuex.Store({
             state.email_verify = res.email_verify;
 
             if (res.status) {
+                state.channel = res.channel;
                 state.like_num = res.like_num;
                 state.dislike_num = res.dislike_num;
                 state.cool_down = res.cool_down;

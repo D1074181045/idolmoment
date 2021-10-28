@@ -161,10 +161,10 @@ try {
                 }
             },
             unlock_character_event: function () {
-                Echo.private('unlock-character-channel-'.concat(store.state.profile.name))
-                    .listen('.unlock-character-event', ({Character}) => {
-                        console.log("DEBUG", '獲得新偶像', Character);
-                        unlock_character_message(Character);
+                Echo.private('unlock-character-channel-'.concat(store.state.channel))
+                    .listen('.unlock-character-event', ({character}) => {
+                        console.log("DEBUG", '獲得新偶像', character);
+                        unlock_character_message(character);
                     });
 
                 function unlock_character_message (new_character_name) {
@@ -179,7 +179,7 @@ try {
                 }
             },
             danger_event: function () {
-                Echo.private('danger-channel-'.concat(store.state.profile.name))
+                Echo.private('danger-channel-'.concat(store.state.channel))
                     .listen('.danger-event', ({type, message}) => {
                         console.log("DEBUG", '緊急事件', {type: type, message: message});
                         if (message) {

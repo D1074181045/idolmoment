@@ -14,21 +14,20 @@ class PromptEvent implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-
-    public $name;
+    public $channel;
     public $type;
     public $message;
 
     /**
      * Create a new event instance.
      *
-     * @param $name
+     * @param $channel
      * @param $type
      * @param $message
      */
-    public function __construct($name, $type, $message)
+    public function __construct($channel, $type, $message)
     {
-        $this->name = $name;
+        $this->channel = $channel;
         $this->type = $type;
         $this->message = $message;
     }
@@ -40,7 +39,15 @@ class PromptEvent implements ShouldBroadcast
      */
     public function broadcastOn()
     {
-        return new PrivateChannel('danger-channel-' . $this->name);
+        return new PrivateChannel('danger-channel-' . $this->channel);
+    }
+
+    public function broadcastWith()
+    {
+        return [
+            'type' => $this->type,
+            'message' => $this->message
+        ];
     }
 
     public function broadcastAs()

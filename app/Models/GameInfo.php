@@ -33,6 +33,7 @@ class GameInfo extends Model
         'signature',
         'teetee'
     ];
+
     /**
      * @var mixed
      */
@@ -116,6 +117,11 @@ class GameInfo extends Model
             return $like->type;
         else
             return null;
+    }
+
+    public function User()
+    {
+        return $this->belongsTo('App\Models\User', 'name', 'name');
     }
 
     /**

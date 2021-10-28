@@ -3,6 +3,7 @@
 namespace App\Listeners;
 
 use Carbon\Carbon;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Auth;
 
 class LoginSuccessful
@@ -20,13 +21,14 @@ class LoginSuccessful
     /**
      * Handle the event.
      *
+     * @param Login $event
      * @return void
      */
-    public function handle()
+    public function handle(Login $event)
     {
         //
-        $user = Auth::user();
-        $user->logged_at = Carbon::now();
-        $user->save();
+        $event->user->update([
+            'logged_at' => Carbon::now()
+        ]);
     }
 }

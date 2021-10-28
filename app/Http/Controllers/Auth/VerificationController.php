@@ -110,9 +110,9 @@ class VerificationController extends Controller
             if ($request->user() != JWTAuth::parseToken()->authenticate()) {
                 throw new JWTException;
             }
-            $id = Hashids::decode($request->route('id'));
+            $id = Hashids::decode($request->route('id'))[0] ?? '';
 
-            if (!count($id) || !hash_equals((string)$id[0], (string)$request->user()->getKey())) {
+            if (!hash_equals((string)$id, (string)$request->user()->getKey())) {
                 throw new AuthorizationException;
             }
 
