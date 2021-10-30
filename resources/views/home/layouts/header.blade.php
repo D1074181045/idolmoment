@@ -38,6 +38,10 @@
                             <router-link tag="span" style="cursor: pointer;" class="dropdown-item nav-link-red"
                                          :to="{ name: 'verification.send' }" exact>郵件驗證
                             </router-link>
+                            @if ($self_name === 'administrator')
+                                <a class="dropdown-item nav-link-red" style="cursor: pointer;"
+                                      href="{{ route('management.index') }}">管理員頁面</a>
+                            @endif
                             <span class="dropdown-item nav-link-red" id="logout" style="cursor: pointer;"
                                   v-on:click="this.logout">登出</span>
                         </div>

@@ -12,7 +12,6 @@ use App\PlayAbilityOperation\Operating;
 use App\Models\ChatRoom;
 use App\Models\GameInfo;
 use App\Models\GameCharacter;
-use App\Models\CoolDown;
 use App\Models\Like;
 use App\Models\OwnCharacter;
 use Carbon\Carbon;
@@ -38,7 +37,8 @@ class HomeController extends Controller
      */
     public function cooperation(Request $request)
     {
-        $cool_down = $request->user()->CoolDown;
+        $self_game_info = $request->user()->GameInfo;
+        $cool_down = $self_game_info->CoolDown;
 
         $cooperation_time = $cool_down->cooperation;
 
@@ -51,8 +51,6 @@ class HomeController extends Controller
                 'message' => "合作活動進行失敗，剩餘時間： $remain_time 秒"
             ], 400);
         }
-
-        $self_game_info = $cool_down->GameInfo;
 
         if ($self_game_info->graduate) {
             return response()->json([
@@ -135,10 +133,10 @@ class HomeController extends Controller
      */
     public function operating(Request $request)
     {
-        $cool_down = $request->user()->CoolDown;
+        $self_game_info = $request->user()->GameInfo;
+        $cool_down = $self_game_info->CoolDown;
 
         $opposite_name_encrypt = $request->post('opposite_name');
-        $self_game_info = $cool_down->GameInfo;
 
         if ($self_game_info->graduate) {
             return response()->json([
@@ -362,7 +360,8 @@ class HomeController extends Controller
                 'signature' => ['nullable', 'regex:/^[\x{4e00}-\x{9fa5}a-zA-Z0-9 ]+$/u', 'string', 'max:30']
             ]);
 
-            $cool_down = $request->user()->CoolDown;
+            $self_game_info = $request->user()->GameInfo;
+            $cool_down = $self_game_info->CoolDown;
 
             $signature_time = $cool_down->signature;
 
@@ -378,7 +377,7 @@ class HomeController extends Controller
 
             $signature = $request->post('signature');
 
-            $cool_down->GameInfo->update_signature($signature);
+            $self_game_info->update_signature($signature);
 
             $signature_time = $cool_down->update_signature(
                 config('cooldown.signature')
@@ -422,7 +421,8 @@ class HomeController extends Controller
      */
     public function activity(Request $request)
     {
-        $cool_down = $request->user()->CoolDown;
+        $self_game_info = $request->user()->GameInfo;
+        $cool_down = $self_game_info->CoolDown;
 
         $activity_time = $cool_down->activity;
 
@@ -435,8 +435,6 @@ class HomeController extends Controller
                 'message' => "活動進行失敗，剩餘時間： $remain_time 秒"
             ], 400);
         }
-
-        $self_game_info = $cool_down->GameInfo;
 
         if ($self_game_info->graduate) {
             return response()->json([
@@ -556,7 +554,8 @@ class HomeController extends Controller
     {
         $character_name = $request->post('character_name');
 
-        $self_game_info = $request->user()->GameInfo;
+        $user = $request->user();
+        $self_game_info = $user->GameInfo;
 
         if (!$game_character = GameCharacter::query()->find($character_name)) {
             return response()->json([
@@ -565,7 +564,7 @@ class HomeController extends Controller
             ], 400);
         }
 
-        if (!OwnCharacter::query()->OwnedCharacter(['character_name' => $character_name])->count()) {
+        if (!$user->OwnedCharacter($character_name)) {
             return response()->json([
                 'status' => 0,
                 'message' => "轉生失敗，尚未解鎖該偶像。"
@@ -639,19 +638,19 @@ class HomeController extends Controller
         }
 
         try {
-            $Character = OwnCharacter::query()->BuildOwnCharacter([
+            $character = OwnCharacter::query()->BuildOwnCharacter([
                 'username' => $username,
                 'character_name' => $character_name
             ]);
 
-            if (!$Character->wasRecentlyCreated) {
+            if (!$character->wasRecentlyCreated) {
                 return [
                     'status' => 0,
                     'message' => '已擁有該偶像'
                 ];
             }
 
-            $tc_name = $Character->GameCharacter->tc_name;
+            $tc_name = $character->GameCharacter->tc_name;
 
             switch ($target) {
                 case 'self':
@@ -683,9 +682,11 @@ class HomeController extends Controller
      */
     public function my_profile(Request $request)
     {
-        $name = $request->user()->name;
-        $email = $request->user()->email;
-        $email_verify = $request->user()->hasVerifiedEmail();
+        $user = $request->user();
+
+        $name = $user->name;
+        $email = $user->email;
+        $email_verify = $user->hasVerifiedEmail();
 
         if (!GameInfo::query()->UserGameInfoBuilt($name)) {
             return response()->json([
@@ -696,21 +697,18 @@ class HomeController extends Controller
             ]);
         }
 
-        $self_game_info = GameInfo::query()
+        $self_game_info = $user->GameInfo()
             ->select('name', 'nickname', 'charm', 'max_vitality', 'current_vitality', 'energy', 'graduate',
                 'popularity', 'rebirth_counter', 'reputation', 'resistance', 'signature', 'teetee', 'use_character')
             ->with(['GameCharacter' => function ($query) {
                 $query->select('tc_name', 'en_name', 'img_file_name');
-            }])
-            ->with(['CoolDown' => function ($query) {
-                $query->select('name', 'signature', 'activity', 'cooperation', 'chat', 'operating');
-            }])->CurrentLoginUser();
+            }])->first();
 
-        $self_cool_down = $self_game_info->CoolDown;
-        unset($self_cool_down->name);
+        $self_cool_down = $self_game_info->CoolDown()
+            ->select('signature', 'activity', 'cooperation', 'chat', 'operating')->first();
 
         $channel = $this->UserNameEncrypt2(
-            $self_game_info->name . '|' . $self_game_info->user->logged_at
+            $user->name . '|' . $user->logged_at
         );
 
         $teetee_info = $this->teetee_info($self_game_info);
@@ -749,12 +747,13 @@ class HomeController extends Controller
                 'error' => "not found"
             ], 400);
 
-        $opposite_game_info = GameInfo::query()->with(['GameCharacter' => function ($query) {
-            $query->select('tc_name', 'en_name', 'img_file_name');
-        }])->findOrFail($opposite_name, [
-            'name', 'nickname', 'charm', 'max_vitality', 'energy', 'graduate', 'popularity',
-            'rebirth_counter', 'reputation', 'resistance', 'signature', 'teetee', 'use_character'
-        ]);
+        $opposite_game_info = GameInfo::query()
+            ->with(['GameCharacter' => function ($query) {
+                $query->select('tc_name', 'en_name', 'img_file_name');
+            }])->findOrFail($opposite_name, [
+                'name', 'nickname', 'charm', 'max_vitality', 'energy', 'graduate', 'popularity',
+                'rebirth_counter', 'reputation', 'resistance', 'signature', 'teetee', 'use_character'
+            ]);
 
         $like_selectedType = $opposite_game_info->SelectedLikeType($request->user()->name);
         $like_num = $opposite_game_info->LikeTypeNum('like');
@@ -936,11 +935,14 @@ class HomeController extends Controller
     /**
      * 顯示擁有的偶像
      *
+     * @param Request $request
      * @return JsonResponse
      */
-    public function own_character()
+    public function own_character(Request $request)
     {
-        $own_character_list = OwnCharacter::query()->OwnCharacterList()->get();
+        $own_character_list = $request->user()
+            ->OwnCharacter()
+            ->get(['tc_name', 'en_name', 'img_file_name', 'vitality', 'energy', 'resistance', 'charm', 'introduction']);
 
         return response()->json([
             'status' => 1,
@@ -955,7 +957,7 @@ class HomeController extends Controller
      */
     public function get_chats()
     {
-        $total_chat_messages = ChatRoom::query()->Chat_info();
+        $total_chat_messages = ChatRoom::query()->ChatInfo();
 
         $show_count = 100;
         $skip_count = max($total_chat_messages->count() - $show_count, 0);
@@ -984,7 +986,7 @@ class HomeController extends Controller
                 'message' => ['nullable', 'max:255'],
             ]);
 
-            $cool_down = $request->user()->CoolDown;
+            $cool_down = $request->user()->GameInfo->CoolDown;
 
             $chat_time = $cool_down->chat;
 

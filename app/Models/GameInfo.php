@@ -4,8 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Auth;
 
 class GameInfo extends Model
 {
@@ -18,26 +19,39 @@ class GameInfo extends Model
     public $incrementing = false;
 
     protected $fillable = [
-        'name',
-        'nickname',
-        'use_character',
-        'popularity',
-        'reputation',
-        'max_vitality',
-        'current_vitality',
-        'energy',
-        'resistance',
-        'charm',
-        'rebirth_counter',
-        'graduate',
-        'signature',
-        'teetee'
+        'name', 'nickname', 'use_character', 'popularity', 'reputation',
+        'max_vitality', 'current_vitality', 'energy', 'resistance', 'charm',
+        'rebirth_counter', 'graduate', 'signature', 'teetee'
     ];
 
     /**
-     * @var mixed
+     * 該遊戲資料的使用者
+     *
+     * @return BelongsTo
      */
-    private $use_character;
+    public function User()
+    {
+        return $this->belongsTo('App\Models\User', 'name', 'name');
+    }
+
+    /**
+     * 玩家的冷卻時間
+     *
+     * @return HasOne
+     */
+    public function CoolDown()
+    {
+        return $this->hasOne('App\Models\CoolDown', 'name');
+    }
+
+    /**
+     * 關聯使用的遊戲角色
+     *
+     * @return BelongsTo
+     */
+    public function GameCharacter() {
+        return $this->belongsTo('App\Models\GameCharacter', 'use_character', 'en_name');
+    }
 
     /**
      * 檢查是否建立過遊戲資料
@@ -68,6 +82,7 @@ class GameInfo extends Model
      *
      * @param $query
      * @param array $array
+     * @return mixed
      */
     public function scopeBuildDefaultGameInfo($query, array $array) {
         $name = Arr::get($array, 'name');
@@ -119,28 +134,6 @@ class GameInfo extends Model
             return null;
     }
 
-    public function User()
-    {
-        return $this->belongsTo('App\Models\User', 'name', 'name');
-    }
-
-    /**
-     * 冷卻
-     *
-     */
-    public function CoolDown()
-    {
-        return $this->hasOne('App\Models\CoolDown', 'name');
-    }
-
-    /**
-     * 關聯遊戲角色
-     *
-     */
-    public function GameCharacter() {
-        return $this->belongsTo('App\Models\GameCharacter', 'use_character', 'en_name');
-    }
-
     /**
      * 活耀偶像列表
      *
@@ -165,21 +158,6 @@ class GameInfo extends Model
             ->where('nickname' , '=', $nickname)
             ->select('name', 'use_character', 'img_file_name', 'popularity', 'reputation', 'nickname', 'signature', 'tc_name', 'graduate')
             ->orderby('popularity', 'DESC');
-    }
-
-    /**
-     * 查詢指定偶像
-     *
-     * @param $query
-     * @return false
-     */
-    public function scopeCurrentLoginUser($query) {
-        $self_name = Auth::user()->name;
-
-        if ($self_name)
-            return $query->find($self_name);
-        else
-            return false;
     }
 
     /**

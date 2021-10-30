@@ -4,45 +4,45 @@
             <h3>選擇轉生偶像</h3>
             <div style="display: flex;flex-wrap: wrap;">
                 <div class="character-frame" v-for="own_character in own_character_list">
-                    <div :class="character_select_status(own_character.character_name)"
-                         v-on:click="select_character(own_character.character_name)"
+                    <div :class="character_select_status(own_character.en_name)"
+                         v-on:click="select_character(own_character.en_name)"
                     >
                         <Avatar
                             :class_name="'img-big'"
-                            :img_file_name="own_character.game_character.img_file_name"
-                            :img_name="own_character.character_name"
+                            :img_file_name="own_character.img_file_name"
+                            :img_name="own_character.en_name"
                             :lazy="true"
                         />
                         <div style="flex: auto;">
                             <p style="margin-top: 1rem;">
-                                {{ own_character.game_character.introduction }}
+                                {{ own_character.introduction }}
                             </p>
                         </div>
                         <table class="table">
                             <tbody class="thead-light">
                             <tr>
                                 <th class="text-center">英文名稱</th>
-                                <td>{{ own_character.game_character.en_name }}</td>
+                                <td>{{ own_character.en_name }}</td>
                             </tr>
                             <tr>
                                 <th class="text-center">中文名稱</th>
-                                <td>{{ own_character.game_character.tc_name }}</td>
+                                <td>{{ own_character.tc_name }}</td>
                             </tr>
                             <tr>
                                 <th class="text-center">生命值</th>
-                                <td>{{ own_character.game_character.vitality }}</td>
+                                <td>{{ own_character.vitality }}</td>
                             </tr>
                             <tr>
                                 <th class="text-center">精力</th>
-                                <td>{{ own_character.game_character.energy }}</td>
+                                <td>{{ own_character.energy }}</td>
                             </tr>
                             <tr>
                                 <th class="text-center">抗壓性</th>
-                                <td>{{ own_character.game_character.resistance }}</td>
+                                <td>{{ own_character.resistance }}</td>
                             </tr>
                             <tr>
                                 <th class="text-center">魅力</th>
-                                <td>{{ own_character.game_character.charm }}</td>
+                                <td>{{ own_character.charm }}</td>
                             </tr>
                             </tbody>
                         </table>

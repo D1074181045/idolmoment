@@ -37,7 +37,6 @@ class Kernel extends HttpKernel
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
-            \App\Http\Middleware\HttpsProtocolMiddleware::class,
         ],
 
         'api' => [
@@ -71,5 +70,6 @@ class Kernel extends HttpKernel
         'bs.sup' => \App\Http\Middleware\BrowserSupport::class,
         'refresh.token' => \App\Http\Middleware\RefreshToken::class,
         'jwt' => \Tymon\JWTAuth\Http\Middleware\Authenticate::class,
+        'management.auth' => \App\Http\Middleware\ManagementAuthMiddleware::class
     ];
 }

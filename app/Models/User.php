@@ -5,12 +5,13 @@ namespace App\Models;
 use App\Notifications\ResetPassword as ResetPasswordNotification;
 use App\Notifications\VerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Tymon\JWTAuth\Contracts\JWTSubject;
-
 
 class User extends Authenticatable implements JWTSubject
 {
@@ -19,26 +20,39 @@ class User extends Authenticatable implements JWTSubject
     protected $table = 'users';
 
     protected $fillable = [
-        'name',
-        'email',
-        'password',
-        'remember_token',
-        'logged_at'
+        'name', 'email', 'password', 'remember_token', 'logged_at'
     ];
 
     /**
-     * 遊戲資料
+     * 使用者遊戲資料
      *
-     *
+     * @return HasOne
      */
     public function GameInfo()
     {
         return $this->hasOne('App\Models\GameInfo', 'name', 'name');
     }
 
-    public function CoolDown()
+    /**
+     * 使用者擁有的角色
+     *
+     * @return BelongsToMany
+     */
+    public function OwnCharacter()
     {
-        return $this->hasOne('App\Models\CoolDown', 'name', 'name');
+        return $this->belongsToMany('App\Models\GameCharacter', 'own_characters',
+            'name', 'character_name', 'name')
+            ->orderBy('own_characters.created_at');
+    }
+
+    /**
+     * 使用者是否擁有該角色
+     *
+     * @param $character_name
+     * @return bool
+     */
+    public function OwnedCharacter($character_name) {
+        return $this->OwnCharacter()->where('character_name', $character_name)->count() > 0;
     }
 
     /**

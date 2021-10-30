@@ -19,9 +19,7 @@ class Like extends Model
     public $incrementing = false;
 
     protected $fillable = [
-        'from_name',
-        'to_name',
-        'type'
+        'from_name', 'to_name', 'type'
     ];
 
     /**

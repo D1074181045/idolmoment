@@ -5,8 +5,6 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Auth;
 
 class CoolDown extends Model
 {
@@ -19,36 +17,8 @@ class CoolDown extends Model
     public $incrementing = false;
 
     protected $fillable = [
-        'name',
-        'signature',
-        'activity',
-        'chat',
-        'operating',
-        'cooperation'
+        'name', 'signature', 'activity', 'chat', 'operating', 'cooperation'
     ];
-
-    /**
-     * 玩家遊戲資料
-     *
-     */
-    public function GameInfo() {
-        return $this->belongsTo('App\Models\GameInfo', 'name', 'name');
-    }
-
-    /**
-     * 玩家遊戲資料
-     *
-     * @param $query
-     * @return false
-     */
-    public function scopeCurrentLoginUser($query) {
-        $self_name = Auth::user()->name;
-
-        if ($self_name)
-            return $query->findOrFail($self_name);
-        else
-            return false;
-    }
 
     public function update_signature($add_time) {
         $this->update([
