@@ -20,7 +20,8 @@ class User extends Authenticatable implements JWTSubject
     protected $table = 'users';
 
     protected $fillable = [
-        'name', 'email', 'password', 'remember_token', 'logged_at'
+        'name', 'email', 'email_verified_at', 'password', 'remember_token',
+        'logged_at'
     ];
 
     /**

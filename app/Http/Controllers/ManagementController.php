@@ -250,7 +250,7 @@ class ManagementController extends Controller
         $user = User::query()->findOrFail($id);
 
         return view('management.user.edit', [
-            "user" => $user,
+            'user' => $user,
         ]);
     }
 
@@ -262,15 +262,17 @@ class ManagementController extends Controller
             $user->update([
                 'name' => strtolower($request->post('name')),
                 'email' => $request->post('email'),
+                'email_verified_at' => $request->post('email_verified_at')
             ]);
         } else {
             $user->update([
                 'name' => strtolower($request->post('name')),
                 'password' => Hash::make($request->post('password')),
                 'email' => $request->post('email'),
+                'email_verified_at' => $request->post('email_verified_at')
             ]);
         }
 
-        return Redirect::to(route('user.all', 1));
+        return Redirect::to(route('user.show', [$id, 1]));
     }
 }

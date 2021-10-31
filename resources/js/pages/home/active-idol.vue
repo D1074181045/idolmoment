@@ -3,24 +3,23 @@
         <h3>活躍偶像</h3>
         <div class="form-group mb-0">
             <div class="offset-0" style="margin-right: 0;">
-                <label class="col-md-2 col-form-label text-md-right" for="name" style="padding-top: calc(.7rem + 1px);">搜尋暱稱</label>
+                <label class="col-md-2 col-form-label text-md-right" style="padding-top: calc(.7rem + 1px);">搜尋暱稱</label>
                 <div class="col-md-6 row" style="display: inline;">
-                    <input class="form-control" type="text" id="name" name="name" autocomplete="off"
+                    <input class="form-control" type="text" autocomplete="off"
                            style="width: 200px; margin: 6px 2px;display: inline;" v-model="search_name">
-                    <button id="search-name" name="search-name" type="button" class="btn btn-info"
-                            style="margin-top: -6px;height: 36px;" v-on:click="get_search_name">搜尋
+                    <button type="button" class="btn btn-info"
+                            style="height: 36px;" v-on:click="get_search_name">搜尋
                     </button>
-                    <button id="clear_search" name="clear_search" type="button" class="btn btn-info"
-                            style="margin-top: -6px;height: 36px;" v-on:click="clear_search_name">清除搜尋
+                    <button type="button" class="btn btn-info"
+                            style="height: 36px;" v-on:click="clear_search_name">清除搜尋
                     </button>
                 </div>
             </div>
             <div class="offset-0" style="margin-right: 0;">
-                <label class="col-md-2 col-form-label text-md-right" for="search-popularity"
+                <label class="col-md-2 col-form-label text-md-right"
                        style="padding-top: calc(.7rem + 1px);">人氣規模</label>
                 <div class="col-md-6 row" style="display: inline;">
-                    <input class="form-control" type="number" id="search-popularity" min="1" name="search-popularity"
-                           style="width: 100px;margin: 6px 2px;display: inline;"
+                    <input class="form-control" type="number" min="1" style="width: 100px;margin: 6px 2px;display: inline;"
                            v-model="current_popularity" v-on:change="switch_page(page_num = 1, current_popularity)">
                 </div>
             </div>

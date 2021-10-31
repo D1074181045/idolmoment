@@ -2,13 +2,26 @@
 
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
+    <!-- Required meta tags -->
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>@yield('title')-偶像時刻管理系統</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=0.9, minimum-scale=0.5, maximum-scale=2.0, user-scalable=yes, shrink-to-fit=no"/>
+    <!-- Icons -->
+    <link rel="apple-touch-icon" sizes="72x72" href="{{ asset('apple-touch-icon-72.png') }}">
+    <link rel="apple-touch-icon" sizes="114x114" href="{{ asset('apple-touch-icon-114.png') }}">
+    <link rel="apple-touch-icon" sizes="144x144" href="{{ asset('apple-touch-icon-144.png') }}">
+    <link rel="apple-touch-icon" sizes="152x152" href="{{ asset('apple-touch-icon-152.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon-180.png') }}">
+    <link rel="icon" sizes="16x16" href="{{ asset('favicon-16.png') }}" type="image/png">
+    <link rel="icon" sizes="96x96" href="{{ asset('favicon-96.png') }}" type="image/png">
+    <link rel="icon" sizes="32x32" href="{{ asset('favicon-32.png') }}" type="image/png">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC&display=swap" rel="stylesheet"/>
+    <!-- Bootstrap CSS -->
+    {{ Html::style( mix('css/app.css')) }}
+    <!-- Sweetalert2 CSS -->
+    {{ Html::style( asset('css/sweetalert2.default.theme.css')) }}
     <!-- Styles -->
     <style>
         /*! normalize.css v8.0.1 | MIT License | github.com/necolas/normalize.css */
@@ -18,7 +31,8 @@
         }
 
         body {
-            margin: 0
+            margin: 0;
+            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
         }
 
         a {
@@ -36,12 +50,6 @@
 
         *, :after, :before {
             box-sizing: border-box;
-            /*border: 0 solid #e2e8f0*/
-        }
-
-        a {
-            color: inherit;
-            /*text-decoration: inherit*/
         }
 
         svg, video {
@@ -386,18 +394,27 @@
             }
         }
     </style>
-
     <style>
-        body {
-            font-family: 'Nunito';
+        .div_center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        td, th {
+            padding: 0.25rem;
+        }
+
+        input {
+            /*display: inline !important;*/
         }
 
         .label_colorful label {
-            font-family: "Trebuchet MS", Verdana, Halvetica, Arial;
             font-size: 40px;
             font-weight: bold;
         }
     </style>
+    <title>@yield('title')-偶像時刻管理系統</title>
 </head>
 <body class="antialiased">
 <div
@@ -405,6 +422,16 @@
     <div class="max-w-6xl mx-auto sm:px-6 lg:px-8">
         <br>@include('management.header')
         <div class="p-6">
+            <div class="flex items-center">
+                <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                     viewBox="0 0 24 24" class="w-8 h-8 text-gray-500">
+                    <path
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                </svg>
+                <div class="ml-4 text-lg leading-7 font-semibold"><a href="{{ route('management.index') }}"
+                                                                     class="underline text-gray-900 dark:text-white">管理員頁面</a>
+                </div>
+            </div>
             <div class="flex items-center">
                 <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                      viewBox="0 0 24 24" class="w-8 h-8 text-gray-500">
@@ -440,7 +467,7 @@
         </div>
         <div class="bg-white dark:bg-gray-800 overflow-hidden shadow sm:rounded-lg">
             <br>
-            <div class="main-content">@yield('dog_content')</div>
+            <div class="main-content" style="overflow-x: auto;">@yield('dog_content')</div>
             <br>
         </div>
         @include('management.footer')
