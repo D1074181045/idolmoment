@@ -2,7 +2,7 @@
 @section('title', '角色單一顯示')
 @section('title_h1', '角色單一顯示')
 @section('dog_content')
-    <p style="text-align: center"><a href="{{ route('game-character.all', 1) }}">返回角色列表</a></p>
+    <p style="text-align: center"><a href="{{ route('game-character.all') }}">返回角色列表</a></p>
 
     <table style="text-align: center;margin: auto">
         <tr>
@@ -59,7 +59,7 @@
         </tr>
         <br/>
         @foreach($own_users as $user)
-            <td><a href="{{ route('user.show', [$user->id, 1]) }}">{{ $user->name }}</a></td>
+            <td><a href="{{ route('user.show', $user->id) }}">{{ $user->name }}</a></td>
         @endforeach
     </table>
     <br/>

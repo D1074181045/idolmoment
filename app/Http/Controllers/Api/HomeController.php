@@ -626,7 +626,7 @@ class HomeController extends Controller
     {
         switch ($target) {
             case 'self':
-                $username = Auth::user()->name;
+                $username = auth()->user()->name;
                 break;
             case 'opposite':
                 $username = explode('|', $this->UserNameDecrypt($this->opposite_channel))[0];
@@ -1043,7 +1043,7 @@ class HomeController extends Controller
     {
         try {
             if (!empty($this->self_character_list)) {
-                $user = Auth::user();
+                $user = auth()->user();
 
                 event(new UnlockCharacterEvent(
                     $this->self_character_list,

@@ -105,7 +105,7 @@
         }
 
         .font-semibold {
-            font-weight: 600
+            font-weight: 600;
         }
 
         .h-5 {
@@ -395,6 +395,34 @@
         }
     </style>
     <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --h-color: #eee;
+                --border-color: #444;
+                --bg-color: #111;
+                --btn-color: #fff;
+                --btn-color-hover: #fff;
+                --btn-primary-bg-color: #306a98;
+                --btn-primary-bg-color-hover: #2b719d;
+                --btn-danger-bg-color: #89221f;
+                --btn-danger-bg-color-hover: #b7231f;
+                --btn-info-bg-color: #56779a;
+                --btn-info-bg-color-hover: #396f95;
+                --label-color: #eee;
+                --table-color: #eee;
+                --table-primary-bg-color: #3f74a7;
+                --table-info-bg-color: #536d94;
+                --table-active-bg-color: #4e4e4e;
+                --table-secondary-bg-color: #3d3d3d;
+                --form-control-color: #eee;
+                --form-control-bg-color: #495057;
+                --form-control-disabled-bg-color: #6a6c6e;
+                --graduate-color: #756464;
+                --self-bg-color: rgb(66 136 136);
+                --teetee-bg-color: rgb(173 163 123);
+            }
+        }
+
         .div_center {
             display: flex;
             flex-direction: column;
@@ -420,51 +448,7 @@
 <div
     class="relative items-top justify-center min-h-screen bg-gray-100 dark:bg-gray-900 sm:items-center sm:pt-0">
     <div class="max-w-6xl mx-auto sm:px-6 lg:px-8">
-        <br>@include('management.header')
-        <div class="p-6">
-            <div class="flex items-center">
-                <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                     viewBox="0 0 24 24" class="w-8 h-8 text-gray-500">
-                    <path
-                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                </svg>
-                <div class="ml-4 text-lg leading-7 font-semibold"><a href="{{ route('management.index') }}"
-                                                                     class="underline text-gray-900 dark:text-white">管理員頁面</a>
-                </div>
-            </div>
-            <div class="flex items-center">
-                <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                     viewBox="0 0 24 24" class="w-8 h-8 text-gray-500">
-                    <path
-                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                </svg>
-                <div class="ml-4 text-lg leading-7 font-semibold"><a href="{{ route("user.all", 1) }}"
-                                                                     class="underline text-gray-900 dark:text-white">使用者</a>
-                </div>
-            </div>
-            <div class="flex items-center">
-                <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                     viewBox="0 0 24 24" class="w-8 h-8 text-gray-500">
-                    <path
-                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                </svg>
-                <div class="ml-4 text-lg leading-7 font-semibold">
-                    <a href="{{ route("game-character.all", 1) }}"
-                       class="underline text-gray-900 dark:text-white">角色</a>
-                </div>
-            </div>
-            <div class="flex items-center">
-                <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                     viewBox="0 0 24 24" class="w-8 h-8 text-gray-500">
-                    <path
-                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                </svg>
-                <div class="ml-4 text-lg leading-7 font-semibold">
-                    <a href="{{ route("game-info.all", 1) }}"
-                       class="underline text-gray-900 dark:text-white">玩家資料</a>
-                </div>
-            </div>
-        </div>
+        @include('management.header')
         <div class="bg-white dark:bg-gray-800 overflow-hidden shadow sm:rounded-lg">
             <br>
             <div class="main-content" style="overflow-x: auto;">@yield('dog_content')</div>

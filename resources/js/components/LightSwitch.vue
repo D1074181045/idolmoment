@@ -15,7 +15,12 @@ export default {
             dark_theme: this.String2Bool(localStorage.dark_theme)
         }
     },
-    mounted() {
+    mounted: function () {
+        if (!localStorage.dark_theme)
+            localStorage.dark_theme = this.dark_theme = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        else
+            localStorage.dark_theme = this.dark_theme;
+
         this.switch_theme();
     },
     methods: {

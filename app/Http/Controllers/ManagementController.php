@@ -26,10 +26,10 @@ class ManagementController extends Controller
         return view('management.index');
     }
 
-    public function all_game_character($page)
+    public function all_game_character(Request $request)
     {
         $pageRow_records = 10;
-        $num_pages = $page;
+        $num_pages = $request->get('page') ?? 1;
         $startRow_records = ($num_pages - 1) * $pageRow_records;
 
         $game_characters = GameCharacter::query()->orderBy('en_name')->get();
@@ -45,10 +45,10 @@ class ManagementController extends Controller
         ]);
     }
 
-    public function show_game_character($character_name, $page)
+    public function show_game_character($character_name, Request $request)
     {
         $pageRow_records = 10;
-        $num_pages = $page;
+        $num_pages = $request->get('page') ?? 1;
         $startRow_records = ($num_pages - 1) * $pageRow_records;
 
         $game_character = GameCharacter::query()->findOrFail($character_name);
@@ -105,9 +105,9 @@ class ManagementController extends Controller
         return Redirect::to(route('game-character.show', [$character_name, 1]));
     }
 
-    function all_game_info($page) {
+    function all_game_info(Request $request) {
         $pageRow_records = 10;
-        $num_pages = $page;
+        $num_pages = $request->get('page') ?? 1;
         $startRow_records = ($num_pages - 1) * $pageRow_records;
 
         $game_infos = GameInfo::query()->orderByDesc('updated_at')->get();
@@ -161,9 +161,9 @@ class ManagementController extends Controller
         return Redirect::to(route('game-info.all', 1));
     }
 
-    function search_game_info($page, Request $request) {
+    function search_game_info(Request $request) {
         $pageRow_records = 10;
-        $num_pages = $page;
+        $num_pages = $request->get('page') ?? 1;
         $startRow_records = ($num_pages - 1) * $pageRow_records;
 
         $name = $request->get('name');
@@ -180,10 +180,10 @@ class ManagementController extends Controller
         ]);
     }
 
-    public function all_user($page)
+    public function all_user(Request $request)
     {
         $pageRow_records = 10;
-        $num_pages = $page;
+        $num_pages = $request->get('page') ?? 1;
         $startRow_records = ($num_pages - 1) * $pageRow_records;
 
         $users = User::query()->orderByDesc('updated_at')->get();
@@ -199,10 +199,10 @@ class ManagementController extends Controller
         ]);
     }
 
-    public function search_user($page, Request $request)
+    public function search_user(Request $request)
     {
         $pageRow_records = 10;
-        $num_pages = $page;
+        $num_pages = $request->get('page') ?? 1;
         $startRow_records = ($num_pages - 1) * $pageRow_records;
 
         $name = $request->get('name');
@@ -221,10 +221,10 @@ class ManagementController extends Controller
         ]);
     }
 
-    public function show_user($id, $page)
+    public function show_user($id, Request $request)
     {
         $pageRow_records = 10;
-        $num_pages = $page;
+        $num_pages = $request->get('page') ?? 1;
         $startRow_records = ($num_pages - 1) * $pageRow_records;
 
         $user = User::query()->with('GameInfo')->findOrFail($id);

@@ -31,7 +31,7 @@
                     <td>{{ $game_character->resistance }}</td>
                     <td>{{ $game_character->charm }}</td>
                     <td>
-                        <a class="btn btn-info" href="{{ route('game-character.show', [$game_character->en_name, 1]) }}">顯示</a>
+                        <a class="btn btn-info" href="{{ route('game-character.show', $game_character->en_name) }}">顯示</a>
                         <a class="btn btn-info" href="{{ route('game-character.edit', $game_character->en_name) }}">修改</a>
                     </td>
                 </tr>

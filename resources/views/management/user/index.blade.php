@@ -42,7 +42,7 @@
                 <td>{{ $user->created_at->toDateString() }}</td>
 
                 <td>
-                    <a class="btn btn-info" href="{{ route('user.show', [$user->id, 1]) }}">顯示</a>
+                    <a class="btn btn-info" href="{{ route('user.show', $user->id) }}">顯示</a>
                     <a class="btn btn-info" href="{{ route('user.edit', $user->id) }}">修改</a>
                 </td>
             </tr>
