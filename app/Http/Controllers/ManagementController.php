@@ -32,7 +32,7 @@ class ManagementController extends Controller
         $num_pages = $request->get('page') ?? 1;
         $startRow_records = ($num_pages - 1) * $pageRow_records;
 
-        $game_characters = GameCharacter::query()->orderBy('en_name')->get();
+        $game_characters = GameCharacter::query()->with('CharacterUpMag')->orderBy('en_name')->get();
 
         $total_records = $game_characters->count();
         $total_pages = ceil($total_records / $pageRow_records);
@@ -51,7 +51,7 @@ class ManagementController extends Controller
         $num_pages = $request->get('page') ?? 1;
         $startRow_records = ($num_pages - 1) * $pageRow_records;
 
-        $game_character = GameCharacter::query()->findOrFail($character_name);
+        $game_character = GameCharacter::query()->with('CharacterUpMag')->findOrFail($character_name);
         $own_users =  $game_character->OwnUser;
 
         $total_records = $own_users->count();
@@ -68,7 +68,7 @@ class ManagementController extends Controller
 
     public function edit_game_character($character_name)
     {
-        $game_character = GameCharacter::query()->findOrFail($character_name);
+        $game_character = GameCharacter::query()->with('CharacterUpMag')->findOrFail($character_name);
 
         return view('management.game.character.edit', [
             'game_character' => $game_character,
@@ -77,15 +77,24 @@ class ManagementController extends Controller
 
     public function update_game_character($character_name, Request $request)
     {
-        $game_character = GameCharacter::query()->findOrFail($character_name);
+        $game_character = GameCharacter::query()->with('CharacterUpMag')->findOrFail($character_name);
+
         $game_character->update([
             "en_name" => $request->post('en_name'),
             "tc_name" => $request->post('tc_name'),
+            "img_file_name" => $request->post('img_file_name'),
             "vitality" => $request->post('vitality'),
             "energy" => $request->post('energy'),
             "resistance" => $request->post('resistance'),
             "charm" => $request->post('charm'),
             "introduction" => $request->post('introduction'),
+        ]);
+
+        $game_character->CharacterUpMag->update([
+            "vitality" => $request->post('CharacterUpMag')['vitality'],
+            "energy" => $request->post('CharacterUpMag')['energy'],
+            "resistance" => $request->post('CharacterUpMag')['resistance'],
+            "charm" => $request->post('CharacterUpMag')['charm'],
         ]);
 
         return Redirect::to(route('game-character.show', [$request->post('en_name'), 1]));
@@ -125,11 +134,7 @@ class ManagementController extends Controller
 
     function edit_game_info($name) {
         $game_info = GameInfo::query()->findOrFail($name);
-        $own_characters = OwnCharacter::query()
-            ->join('game_characters', 'own_characters.character_name', '=', 'game_characters.en_name')
-            ->where('name', $name)
-            ->select('en_name', 'tc_name')
-            ->orderBy('own_characters.created_at')->get();
+        $own_characters = $game_info->User->OwnCharacter;
 
         $own_characters = $this->form_select($own_characters, 'en_name', 'tc_name');
 

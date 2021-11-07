@@ -18,20 +18,24 @@
             <td>{{ $game_character->tc_name }}</td>
         </tr>
         <tr>
-            <td>生命值</td>
-            <td>{{ $game_character->vitality }}</td>
+            <td>圖檔名稱</td>
+            <td>{{ $game_character->img_file_name }}</td>
         </tr>
         <tr>
-            <td>精力</td>
-            <td>{{ $game_character->energy }}</td>
+            <td>生命值 / 成長係數</td>
+            <td>{{ $game_character->vitality }} / {{ $game_character->CharacterUpMag->vitality }}</td>
         </tr>
         <tr>
-            <td>抗壓性</td>
-            <td>{{ $game_character->resistance }}</td>
+            <td>精力 / 成長係數</td>
+            <td>{{ $game_character->energy }} / {{ $game_character->CharacterUpMag->energy }}</td>
         </tr>
         <tr>
-            <td>魅力</td>
-            <td>{{ $game_character->charm }}</td>
+            <td>抗壓性 / 成長係數</td>
+            <td>{{ $game_character->resistance }} / {{ $game_character->CharacterUpMag->resistance }}</td>
+        </tr>
+        <tr>
+            <td>魅力 / 成長係數</td>
+            <td>{{ $game_character->charm }} / {{ $game_character->CharacterUpMag->charm }}</td>
         </tr>
         <tr>
             <td>介紹</td>

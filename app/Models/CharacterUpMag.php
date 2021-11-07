@@ -14,4 +14,8 @@ class CharacterUpMag extends Model
     protected $primaryKey = 'character_name';
     public $keyType = 'string';
     public $incrementing = false;
+
+    protected $fillable = [
+        'vitality', 'energy', 'resistance', 'charm'
+    ];
 }

@@ -12,20 +12,40 @@
         <td>{!! Form::text('tc_name', null, ['class' => 'form-control']) !!}</td>
     </tr>
     <tr>
-        <td>生命值</td>
-        <td>{!! Form::text('vitality', null, ['class' => 'form-control']) !!}</td>
+        <td>圖檔名稱</td>
+        <td>{!! Form::text('img_file_name', null, ['class' => 'form-control']) !!}</td>
     </tr>
     <tr>
-        <td>精力</td>
-        <td>{!! Form::text('energy', null, ['class' => 'form-control']) !!}</td>
+        <td>生命值 / 成長係數</td>
+        <td class="d-flex align-items-center">
+            {!! Form::text('vitality', null, ['class' => 'form-control']) !!}
+            <div class="m-2">/</div>
+            {!! Form::text('CharacterUpMag[vitality]', null, ['class' => 'form-control']) !!}
+        </td>
     </tr>
     <tr>
-        <td>抗壓性</td>
-        <td>{!! Form::text('resistance', null, ['class' => 'form-control']) !!}</td>
+        <td>精力 / 成長係數</td>
+        <td class="d-flex align-items-center">
+            {!! Form::text('energy', null, ['class' => 'form-control']) !!}
+            <div class="m-2">/</div>
+            {!! Form::text('CharacterUpMag[energy]', null, ['class' => 'form-control']) !!}
+        </td>
     </tr>
     <tr>
-        <td>魅力</td>
-        <td>{!! Form::text('charm', null, ['class' => 'form-control']) !!}</td>
+        <td>抗壓性 / 成長係數</td>
+        <td class="d-flex align-items-center">
+            {!! Form::text('resistance', null, ['class' => 'form-control']) !!}
+            <div class="m-2">/</div>
+            {!! Form::text('CharacterUpMag[resistance]', null, ['class' => 'form-control']) !!}
+        </td>
+    </tr>
+    <tr>
+        <td>魅力 / 成長係數</td>
+        <td class="d-flex align-items-center">
+            {!! Form::text('charm', null, ['class' => 'form-control']) !!}
+            <div class="m-2">/</div>
+            {!! Form::text('CharacterUpMag[charm]', null, ['class' => 'form-control']) !!}
+        </td>
     </tr>
     <tr>
         <td>介紹</td>

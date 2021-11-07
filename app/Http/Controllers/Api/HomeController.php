@@ -19,7 +19,6 @@ use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class HomeController extends Controller
@@ -291,6 +290,9 @@ class HomeController extends Controller
             case ($popularity >= 500000):
                 $this->unlock_character("Shirogane Noel", $target);
                 break;
+            case ($popularity >= 250000):
+                $this->unlock_character("Omaru Polka", $target);
+                break;
             case ($popularity >= 100000):
                 $this->unlock_character("Hoshimachi Suisei", $target);
                 break;
@@ -332,6 +334,9 @@ class HomeController extends Controller
 
         $charm = $reputation = $game_info->charm;
         switch ($charm) {
+            case ($charm >= 5000):
+                $this->unlock_character('Roboco San', $target);
+                break;
             case ($charm >= 4000):
                 $this->unlock_character('Pavolia Reine', $target);
                 break;

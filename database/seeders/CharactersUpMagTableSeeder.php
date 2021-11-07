@@ -9,28 +9,42 @@ use Illuminate\Support\Facades\DB;
 
 class CharactersUpMagTableSeeder extends Seeder
 {
+    function getcsv($filename, $delimiter, $in_title = false) {
+        $arr = array();
+
+        $file = file($filename);
+        if (!$in_title) array_shift($file);
+
+        foreach($file as $line) {
+            $data = array_map('trim', explode($delimiter, $line));
+            array_push($arr, $data);
+        }
+
+        return $arr;
+    }
+
     function CsvInsert($filename = '', $delimiter = ',')
     {
         if (!file_exists($filename) || !is_readable($filename))
             return;
 
-        $header = null;
+        // utf-8
+        setlocale(LC_ALL, 'en_US.UTF-8');
+        // big5
+        setlocale(LC_ALL, 'zh_TW.BIG5');
 
-        if (($handle = fopen($filename, 'r')) !== false)
-        {
-            while (($data = fgetcsv($handle, 1000, $delimiter)) !== false)
-            {
-                DB::table('characters_up_mag')->insert([
-                        'character_name' => trim($data[0]),
-                        'vitality' => trim($data[1]),
-                        'energy' => trim($data[2]),
-                        'resistance' => trim($data[3]),
-                        'charm' => trim($data[4]),
-                        'created_at' => Carbon::now(),
-                        'updated_at' => Carbon::now()
-                ]);
-            }
-            fclose($handle);
+        $data = $this->getcsv($filename, $delimiter);
+
+        foreach ($data as $row) {
+            DB::table('characters_up_mag')->insert([
+                'character_name' => $row[0],
+                'vitality' => $row[1],
+                'energy' => $row[2],
+                'resistance' => $row[3],
+                'charm' => $row[4],
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now()
+            ]);
         }
     }
 
