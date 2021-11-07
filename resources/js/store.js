@@ -37,7 +37,7 @@ const store = new Vuex.Store({
         cool_down: null,
         teetee_info: null,
         personal_profile_status: false,
-        api_prefix: '/api/',
+        api_prefix: '/api',
         prompt_count: 0,
         loading: null
     },
@@ -73,7 +73,7 @@ const store = new Vuex.Store({
         }
     },
     getters: {
-        characters_img_path: () => (img_name, img_type = 'jpg') => new URL(img_name.concat('.', img_type), imagekit_url),
+        characters_img_path: () => (img_name, img_type = 'jpg') => new URL(`${img_name}.${img_type}`, imagekit_url),
         disabled_class: () => status => status ? 'is-invalid' : 'is-valid',
         pw_toggle: () => show => show ? {title: '顯示密碼', type: 'text'} : {title: '隱藏密碼', type: 'password'},
         NumberFormat: () => (number, type = 'en-IN') => {
@@ -94,7 +94,7 @@ const store = new Vuex.Store({
     },
     actions: {
         load_my_profile: function ({commit, state}) {
-            const url = this.state.api_prefix.concat('my-profile');
+            const url = `${this.state.api_prefix}/my-profile`;
 
             return new Promise(function (resolve, reject) {
                 axios.get(url)
@@ -124,7 +124,7 @@ const store = new Vuex.Store({
 
                         state.ban_type[type_name].status = true;
                         state.ban_type[type_name].time = Remaining_time;
-                        console.log("DEBUG", type_name.concat("冷卻開始"), state.ban_type[type_name]);
+                        console.log("DEBUG", `${type_name}冷卻開始`, state.ban_type[type_name]);
 
                         const timeout = setInterval(() => {
                             Remaining_time = Math.ceil((time - Date.now()) / 1000);
@@ -133,7 +133,7 @@ const store = new Vuex.Store({
                             if (Remaining_time < 1) {
                                 state.ban_type[type_name].status = false;
                                 state.ban_type[type_name].time = null;
-                                console.log("DEBUG", type_name.concat("冷卻結束"));
+                                console.log("DEBUG", `${type_name}冷卻結束`);
                                 clearInterval(timeout);
                                 resolve();
                             }

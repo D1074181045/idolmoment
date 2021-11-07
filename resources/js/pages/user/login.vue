@@ -36,7 +36,7 @@
                 <label class="col-md-4 col-form-label text-md-right">驗證碼</label>
 
                 <div class="col-md-6" style="display: flex">
-                    <input class="form-control" style="margin-right: 10px;height: 100%;" v-on:input="ban_login"
+                    <input class="form-control" style="margin-right: 10px;height: 100%;min-width: 100px;" v-on:input="ban_login"
                            :class="disabled_class(captcha_disabled)" v-model="captcha"/>
                     <Captcha
                         ref="captcha"
@@ -130,7 +130,7 @@ export default {
                 return
 
             this.logging = this.login_disabled = true;
-            const url = this.api_prefix.concat('login');
+            const url = `${this.api_prefix}/login`;
             this.$refs.login.focus();
 
             axios.post(url, {

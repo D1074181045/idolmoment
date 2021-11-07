@@ -116,7 +116,7 @@ export default {
             if (this.send_reset_pwd_disabled)
                 return
 
-            let url = this.api_prefix.concat('password/reset')
+            let url = `${this.api_prefix}/password/reset`;
             this.send_reset_pwd_disabled = this.sending = true;
 
             axios.post(url, {

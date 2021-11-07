@@ -95,7 +95,7 @@ export default {
             };
         },
         get_chats: function () {
-            const url = this.api_prefix.concat('get-chats');
+            const url = `${this.api_prefix}/get-chats`;
 
             axios.get(url)
                 .then((res) => {
@@ -134,7 +134,7 @@ export default {
         create_message: function () {
             if (this.chat_ban.status) return;
 
-            let url = this.api_prefix.concat('create-message');
+            let url = `${this.api_prefix}/create-message`;
             this.chat_ban.status = true;
 
             axios.post(url, {

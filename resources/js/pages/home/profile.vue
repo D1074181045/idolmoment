@@ -300,13 +300,12 @@ export default {
             }
         },
         get_opposite_profile: function () {
-            const url = this.api_prefix.concat('profile/', this.$route.params.name);
+            const url = `${this.api_prefix}/profile/${this.$route.params.name}`;
 
             return axios.get(url)
                 .then((res) => {
                     if (res.status) {
-                        if (!this.title)
-                            document.title = this.title = "偶像資訊".concat('(', res.opposite_profile.nickname, ')').concat(' - ', '偶像時刻');
+                        if (!this.title) document.title = this.title = `偶像資訊(${res.opposite_profile.nickname}) - 偶像時刻`;
                         this.opposite_like_num = res.opposite_like_num;
                         this.opposite_dislike_num = res.opposite_dislike_num;
                         this.like_select = res.like_select;
@@ -335,7 +334,7 @@ export default {
             if (this.operating_ban.time)
                 return;
 
-            const url = this.api_prefix.concat('operating');
+            const url = `${this.api_prefix}/operating`;
             this.operating_ban.status = true;
 
             axios.post(url, {

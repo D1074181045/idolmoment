@@ -97,7 +97,7 @@ export default {
             if (this.send_disable)
                 return
 
-            let url = this.api_prefix.concat('password/email')
+            let url = `${this.api_prefix}/password/email`;
             this.send_disable = this.sending = this.check = true;
 
             axios.post(url, {

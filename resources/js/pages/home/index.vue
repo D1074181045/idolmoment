@@ -244,7 +244,7 @@ export default {
         set_teetee: function () {
             if (!teetee_re.test(this.teetee)) return;
 
-            const url = this.api_prefix.concat('update-teetee');
+            const url = `${this.api_prefix}/update-teetee`;
 
             this.teetee_updating = true;
 
@@ -264,7 +264,7 @@ export default {
         set_signature: function () {
             if (this.signature_ban.status) return;
 
-            const url = this.api_prefix.concat('update-signature');
+            const url = `${this.api_prefix}/update-signature`;
             this.signature_ban.status = true;
 
             axios.post(url, {
@@ -283,7 +283,7 @@ export default {
         do_activity: function (activity_type) {
             if (this.activity_ban.status) return;
 
-            const url = this.api_prefix.concat('activity');
+            const url = `${this.api_prefix}/activity`;
             this.activity_ban.status = true;
 
             axios.post(url, {
@@ -307,7 +307,7 @@ export default {
             if (this.cooperation_ban.status || !this.teetee_info.teetee_status || this.teetee_info.teetee_graduate)
                 return;
 
-            const url = this.api_prefix.concat('cooperation');
+            const url = `${this.api_prefix}/cooperation`;
             this.cooperation_ban.status = true;
 
             axios.post(url, {

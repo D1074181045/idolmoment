@@ -12,31 +12,46 @@
 export default {
     data: function () {
         return {
-            dark_theme: this.String2Bool(localStorage.dark_theme)
+            dark_theme: localStorage.dark_theme === "true"
         }
     },
     mounted: function () {
-        if (!localStorage.dark_theme)
-            localStorage.dark_theme = this.dark_theme = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        else
-            localStorage.dark_theme = this.dark_theme;
+        const prefers_dark = window.matchMedia('(prefers-color-scheme: dark)');
 
-        this.switch_theme();
+        this.prefers_event(prefers_dark);
+
+        if (localStorage.dark_theme === undefined) {
+            this.lightSwitch({target: {checked: prefers_dark.matches}});
+        } else {
+            this.lightSwitch({target: {checked: this.dark_theme}});
+        }
     },
     methods: {
-        String2Bool: function (s) {
-            return s === "true";
+        prefers_event: function (prefers_dark) {
+            try {
+                prefers_dark.addEventListener('change', (e) => {
+                        this.lightSwitch({target: {checked: e.matches}});
+                    }
+                )
+            } catch (e) {
+                try {
+                    prefers_dark.addListener((e) => {
+                        this.lightSwitch({target: {checked: e.matches}});
+                    })
+                } catch (e) {
+
+                }
+            }
         },
         switch_theme: function () {
             let link = document.querySelector('link[href*="sweetalert2"]');
-            if (link) link.href = '/css/sweetalert2.'.concat(this.dark_theme ? 'dark' : 'default').concat('.theme.css');
+            if (link) link.href = `/css/sweetalert2.${(this.dark_theme ? 'dark' : 'default')}.theme.css`;
 
             let body = document.querySelector('body');
             body.className = this.dark_theme ? 'dark' : '';
         },
         lightSwitch: function (e) {
             localStorage.dark_theme = this.dark_theme = e.target.checked;
-
             this.switch_theme();
         },
     }

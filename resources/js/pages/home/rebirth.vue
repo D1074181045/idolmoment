@@ -75,7 +75,7 @@ export default {
     components: {
         Avatar
     },
-    created() {
+    created: function () {
         this.observer = new IntersectionObserver(this.onElementObserved);
     },
     activated: function () {
@@ -125,7 +125,7 @@ export default {
             return this.selected_character === character_name ? 'current-select' : 'not-select';
         },
         get_own_character: function () {
-            const url = this.api_prefix.concat('own-character');
+            const url = `${this.api_prefix}/own-character`;
 
             return axios.get(url)
                 .then((res) => {
@@ -143,7 +143,7 @@ export default {
         to_rebirth: function () {
             this.rebirth_disabled = true;
 
-            const url = this.api_prefix.concat('rebirth');
+            const url = `${this.api_prefix}/rebirth`;
 
             axios.post(url, {
                 character_name: this.selected_character,

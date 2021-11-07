@@ -61,11 +61,11 @@ export default {
             'disabled_class'
         ])
     },
-    mounted() {
+    mounted: function () {
         this.check_email();
     },
     methods: {
-        check_email:function() {
+        check_email: function () {
             this.illegal = !email_re.test(this.email) || this.email.length > 255;
 
             if (!this.check)
@@ -91,7 +91,7 @@ export default {
             if (this.send_disable)
                 return
 
-            let url = this.api_prefix.concat('email/send')
+            let url = `${this.api_prefix}/email/send`;
             this.send_disable = this.sending = this.check = true;
 
             axios.post(url, {

@@ -114,7 +114,7 @@ export default {
             if (this.update_password_disabled || this.old_password === this.new_password)
                 return;
 
-            const url = this.api_prefix.concat('update-password');
+            const url = `${this.api_prefix}/update-password`;
             this.updating = true;
 
             axios.post(url, {

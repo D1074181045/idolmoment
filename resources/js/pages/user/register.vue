@@ -48,7 +48,7 @@
                 <label class="col-md-4 col-form-label text-md-right">驗證碼</label>
 
                 <div class="col-md-6" style="display: flex">
-                    <input class="form-control" style="margin-right: 10px;height: 100%;" v-on:input="ban_register"
+                    <input class="form-control" style="margin-right: 10px;height: 100%;min-width: 100px;" v-on:input="ban_register"
                            :class="disabled_class(captcha_disabled)" v-model="captcha"/>
                     <Captcha
                         ref="captcha"
@@ -132,7 +132,7 @@ export default {
                 return
 
             this.registering = this.register_disabled = true;
-            const url = this.api_prefix.concat('register');
+            const url = `${this.api_prefix}/register`;
             this.$refs.register.focus();
 
             axios.post(url, {

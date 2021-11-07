@@ -157,7 +157,7 @@ export default {
         get_idol_list: function (page, popularity) {
             page = this.check_page_num(page);
 
-            const url = this.api_prefix.concat('change-page');
+            const url = `${this.api_prefix}/change-page`;
             this.current_popularity = popularity;
 
             axios.get(url, {
@@ -187,7 +187,7 @@ export default {
         get_search_name: function () {
             if (!this.search_name) return;
 
-            const url = this.api_prefix.concat('change-page');
+            const url = `${this.api_prefix}/change-page`;
 
             axios.get(url, {
                 params: {

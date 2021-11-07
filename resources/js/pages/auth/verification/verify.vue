@@ -21,6 +21,7 @@
 
 <script>
 import LightSwitch from "~/components/LightSwitch";
+import store from "../../../store";
 
 export default {
     data: function () {
@@ -36,7 +37,7 @@ export default {
     beforeRouteEnter: function (to, from, next) {
         console.log('to_list：', to);
 
-        let url = `/api${to.fullPath}`;
+        let url = `${store.state.api_prefix}${to.fullPath}`;
 
         axios.post(url).then((res) => {
             next(vm => {

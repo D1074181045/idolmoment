@@ -60,7 +60,7 @@ export default {
         build: function () {
             if (this.build_disabled) return;
 
-            const url = this.api_prefix.concat('store-profile');
+            const url = `${this.api_prefix}/store-profile`;
             this.creating = true;
 
             axios.post(url, {

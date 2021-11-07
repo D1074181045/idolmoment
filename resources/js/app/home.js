@@ -79,14 +79,14 @@ try {
             loading: Loading
         },
         store,
-        data() {
+        data: function () {
             return {
                 loaded: false,
                 prompt_msg: null,
                 prompt_type: null
             }
         },
-        created() {
+        created: function () {
             this.load_my_profile().then(() => {
                 if (store.state.personal_profile_status) {
                     this.keyup_unlock_character();
@@ -97,7 +97,7 @@ try {
                 this.loaded = true;
             });
         },
-        mounted() {
+        mounted: function () {
             store.state.loading = this.$refs.loading;
         },
         methods:{
@@ -154,14 +154,14 @@ try {
                 })
 
                 function unlock_character (character_name) {
-                    const url = store.state.api_prefix.concat('unlock-character');
+                    const url = `${store.state.api_prefix}/unlock-character`;
                     axios.post(url, {
                         character_name: character_name,
                     })
                 }
             },
             unlock_character_event: function () {
-                Echo.private('unlock-character-channel-'.concat(store.state.channel))
+                Echo.private(`unlock-character-channel-${store.state.channel}`)
                     .listen('.unlock-character-event', ({character}) => {
                         console.log("DEBUG", '獲得新偶像', character);
                         unlock_character_message(character);
@@ -179,7 +179,7 @@ try {
                 }
             },
             danger_event: function () {
-                Echo.private('danger-channel-'.concat(store.state.channel))
+                Echo.private(`danger-channel-${store.state.channel}`)
                     .listen('.danger-event', ({type, message}) => {
                         console.log("DEBUG", '緊急事件', {type: type, message: message});
                         if (message) {
