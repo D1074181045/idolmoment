@@ -10,18 +10,24 @@
 ## Installation
 
 - via git clone or download
-- Edit `.env` and set your database connection details
-#### Run
+- Edit `.env` and set your database connection or other details
+
+#### Packages
 
 ```bash
 composer install
 npm install
+```
+
+#### Must
+
+```bash
 php artisan key:generate
 php artisan jwt:secret
 php artisan migrate --seed
 ```
 
-## Usage
+## Asset Usage and Generate
 
 #### Development
 

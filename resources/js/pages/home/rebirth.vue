@@ -119,7 +119,7 @@ export default {
             });
         },
         default_select: function (item = 0) {
-            this.select_character(this.own_character_list[item].character_name);
+            this.select_character(this.own_character_list[item].en_name);
         },
         character_select_status: function (character_name) {
             return this.selected_character === character_name ? 'current-select' : 'not-select';
