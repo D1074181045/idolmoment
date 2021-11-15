@@ -39,7 +39,7 @@
         </tr>
         <tr>
             <td>介紹</td>
-            <td style="width: 300px;">{{ $game_character->introduction }}</td>
+            <td style="width: 300px;overflow-wrap: break-word;">{{ $game_character->introduction }}</td>
         </tr>
     </table>
 

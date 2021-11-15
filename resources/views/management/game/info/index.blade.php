@@ -44,8 +44,8 @@
         <tbody>
             @foreach($game_infos as $game_info)
                 <tr>
-                    <td><a href="{{ route('user.show', [$game_info->User->id, 1]) }}">{{ $game_info->nickname }}</a></td>
-                    <td><a href="{{ route('game-character.show', [$game_info->use_character, 1]) }}">{{ $game_info->GameCharacter->tc_name }}</a></td>
+                    <td><a href="{{ route('user.show', $game_info->User->id) }}">{{ $game_info->nickname }}</a></td>
+                    <td><a href="{{ route('game-character.show', $game_info->use_character) }}">{{ $game_info->GameCharacter->tc_name }}</a></td>
                     <td>{{ $game_info->popularity }}</td>
                     <td>{{ $game_info->reputation }}</td>
                     <td>{{ $game_info->max_vitality }}</td>

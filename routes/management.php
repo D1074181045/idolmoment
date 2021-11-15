@@ -38,3 +38,9 @@ Route::get('game-info/search', [ManagementController::class, 'search_game_info']
 
 Route::get('game-info/{name}/edit', [ManagementController::class, 'edit_game_info'])->name('game-info.edit');
 Route::patch('game-info/{name}/update', [ManagementController::class, 'update_game_info'])->name('game-info.update');
+
+Route::get('chat/all', [ManagementController::class, 'all_chat'])->name('chat.all');
+Route::get('chat/{id}', [ManagementController::class, 'show_chat'])->name('chat.show');
+Route::get('chat/{id}/edit', [ManagementController::class, 'edit_chat'])->name('chat.edit');
+Route::patch('chat/{id}/update', [ManagementController::class, 'update_chat'])->name('chat.update');
+Route::delete('chat/{id}/delete', [ManagementController::class, 'delete_chat'])->name('chat.delete');

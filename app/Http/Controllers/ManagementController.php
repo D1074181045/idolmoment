@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateUserRequest;
+use App\Models\ChatRoom;
 use App\Models\GameCharacter;
 use App\Models\GameInfo;
 use App\Models\OwnCharacter;
@@ -279,5 +280,59 @@ class ManagementController extends Controller
         }
 
         return Redirect::to(route('user.show', [$id, 1]));
+    }
+
+    public function all_chat(Request $request) {
+        $pageRow_records = 20;
+        $num_pages = $request->get('page') ?? 1;
+        $startRow_records = ($num_pages - 1) * $pageRow_records;
+
+        $chats = ChatRoom::query()->with('GameInfo')->ChatInfo();
+
+        $total_records = $chats->count();
+        $total_pages = ceil($total_records / $pageRow_records);
+
+        return view('management.chat.index', [
+            'chats' => $chats->skip($startRow_records)->take($pageRow_records)->get(),
+            "total_records" => $total_records,
+            "total_pages" => $total_pages,
+            "num_pages" => $num_pages
+        ]);
+    }
+
+    public function show_chat($id) {
+        $chat = ChatRoom::query()->ChatInfo()->findOrFail($id);
+
+        return view('management.chat.show', [
+            'chat' => $chat,
+        ]);
+    }
+
+    public function edit_chat($id)
+    {
+        $chat = ChatRoom::query()->ChatInfo()->findOrFail($id);
+
+        return view('management.chat.edit', [
+            'chat' => $chat,
+        ]);
+    }
+
+    public function update_chat($id, Request $request)
+    {
+        $chat = ChatRoom::query()->findOrFail($id);
+
+        $chat->update([
+            'name' => strtolower($request->post('name')),
+            'message' => $request->post('message')
+        ]);
+
+        return Redirect::to(route('chat.show', $id));
+    }
+
+    public function delete_chat($id)
+    {
+        ChatRoom::query()->findOrFail($id)->delete();
+
+        return Redirect::to(route('chat.all'));
     }
 }
