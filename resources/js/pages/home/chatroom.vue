@@ -17,7 +17,7 @@
                         {{ chat_message.nickname }}
                     </router-link>
                 </td>
-                <td>{{ chat_message.message }}</td>
+                <td style="word-break: break-all;">{{ chat_message.message }}</td>
                 <td style="width: 160px;">{{ TimeStamp2DateTime(chat_message.created_at) }}</td>
             </tr>
             </tbody>

@@ -11,7 +11,7 @@
     <table class="table table-hover" style="min-width: 1000px;border: 1px solid var(--border-color);">
         <thead class="thead-light">
             <tr>
-                <th>暱稱</th>
+                <th style="max-width: 192px;">暱稱</th>
                 <th style="width: 500px">訊息</th>
                 <th>創建日期</th>
                 <th style="width: 200px;">操作</th>
@@ -20,7 +20,9 @@
         <tbody>
         @foreach($chats as $chat)
             <tr>
-                <td><a style="max-width: 192px;" class="d-block" href="{{ route('user.show', $chat->GameInfo->User->id) }}">{{ $chat->nickname }}</a></td>
+                <td style="word-break: break-all;">
+                    <a style="max-width: 192px;" class="d-block" href="{{ route('user.show', $chat->GameInfo->User->id) }}">{{ $chat->nickname }}</a>
+                </td>
                 <td>
                     <div style="width: 500px;white-space: nowrap;text-overflow: ellipsis;overflow: hidden;" class="d-block">{{ $chat->message }}</div>
                 </td>
