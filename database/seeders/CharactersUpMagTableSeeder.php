@@ -3,37 +3,25 @@
 
 namespace Database\Seeders;
 
+use App\Other\Csv;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 class CharactersUpMagTableSeeder extends Seeder
 {
-    function getcsv($filename, $delimiter, $in_title = false) {
-        $arr = array();
+    use Csv;
 
-        $file = file($filename);
-        if (!$in_title) array_shift($file);
-
-        foreach($file as $line) {
-            $data = array_map('trim', explode($delimiter, $line));
-            array_push($arr, $data);
-        }
-
-        return $arr;
-    }
-
-    function CsvInsert($filename = '', $delimiter = ',')
+    /**
+     * Run the database seeds.
+     *
+     * @return void
+     */
+    public function run()
     {
-        if (!file_exists($filename) || !is_readable($filename))
-            return;
+        $file = base_path().'/database/seeders/csvs/Characters_Up_Mag.csv';
 
-        // utf-8
-        setlocale(LC_ALL, 'en_US.UTF-8');
-        // big5
-        setlocale(LC_ALL, 'zh_TW.BIG5');
-
-        $data = $this->getcsv($filename, $delimiter);
+        $data = $this->getcsv($file);
 
         foreach ($data as $row) {
             DB::table('characters_up_mag')->insert([
@@ -46,17 +34,5 @@ class CharactersUpMagTableSeeder extends Seeder
                 'updated_at' => Carbon::now()
             ]);
         }
-    }
-
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
-    public function run()
-    {
-        $file = base_path().'/database/seeders/csvs/Characters_Up_Mag.csv';
-
-        $this->CsvInsert($file);
     }
 }
