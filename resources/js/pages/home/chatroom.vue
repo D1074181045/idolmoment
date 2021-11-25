@@ -1,12 +1,14 @@
 <template>
     <div class="tb" v-on:keyup.enter="create_message">
-        <h3>聊天室</h3>
+        <h3 class="" style="align-items: center;"
+            :class="{'not-live': !live, 'is-live': live}">聊天室
+        </h3>
         <table class="table table-hover" style="margin-top: 1rem;">
             <thead class="thead-light">
             <tr>
                 <th style="width: 150px;">暱稱</th>
                 <th>訊息</th>
-                <th style="width: 160px;">時間</th>
+                <th style="width: 155px;">時間</th>
             </tr>
             </thead>
             <tbody>
@@ -18,7 +20,7 @@
                     </router-link>
                 </td>
                 <td style="word-break: break-all;">{{ chat_message.message }}</td>
-                <td style="width: 160px;">{{ TimeStamp2DateTime(chat_message.created_at) }}</td>
+                <td style="width: 155px;">{{ TimeStamp2DateTime(chat_message.created_at) }}</td>
             </tr>
             </tbody>
         </table>
@@ -43,6 +45,7 @@ export default {
     data: function () {
         return {
             message: "",
+            live: false,
             chat_messages: [],
         }
     },
@@ -69,7 +72,7 @@ export default {
         this.websocket_chat_event();
     },
     deactivated: function () {
-        Echo.leave('public-chat-channel');
+        Echo.leave('chat-channel');
     },
     methods: {
         ...mapActions([
@@ -109,8 +112,14 @@ export default {
                 })
         },
         websocket_chat_event: function () {
-            Echo.channel('public-chat-channel')
-                .listen('.public-chat-event', ({name, nickname, message, chat_created_at}) => {
+            Echo.private('chat-channel')
+                .subscribed(() => {
+                    this.live = true;
+                })
+                .error(() => {
+                    this.live = false;
+                })
+                .listen('.chat-event', ({name, nickname, message, chat_created_at}) => {
                     console.log("DEBUG", "新訊息", {
                         name: name,
                         nickname: nickname,
@@ -193,4 +202,25 @@ table {
         }
     }
 }
+
+@mixin live {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    margin-left: 5px;
+    margin-top: 3.5px;
+    content: "";
+    border-radius: 50%;
+}
+
+.not-live:after {
+    @include live;
+    background: #757575;
+}
+
+.is-live:after {
+    @include live;
+    background: #f00;
+}
+
 </style>

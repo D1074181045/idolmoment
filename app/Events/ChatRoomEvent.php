@@ -43,12 +43,12 @@ class ChatRoomEvent implements ShouldBroadcast
      */
     public function broadcastOn()
     {
-        return ['public-chat-channel'];
+        return new PrivateChannel('chat-channel');
 //        return new PrivateChannel('channel-name');
     }
 
     public function broadcastAs()
     {
-        return 'public-chat-event';
+        return 'chat-event';
     }
 }

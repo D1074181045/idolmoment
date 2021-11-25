@@ -14,6 +14,10 @@ use App\Other\UserNameCrypto;
 |
 */
 
+Broadcast::channel('chat-channel', function ($user) {
+    return !is_null($user);
+});
+
 Broadcast::channel('unlock-character-channel-{name}', function ($user, $name) {
     return UserNameCrypto::UserNameEncrypt2($user->name . '|' . $user->logged_at) === $name;
 });
