@@ -1,6 +1,6 @@
 <template>
     <div class="show-hide-toggle-button">
-        <input type="checkbox" :id="id_name" v-on:click="click_event" />
+        <input type="checkbox" :id="id_name" v-on:click="password_toggle" />
         <label style="margin-bottom: 0;" :for="id_name" :title="pw_toggle(show).title">Toggle</label>
     </div>
 </template>
@@ -9,10 +9,24 @@
 import {mapGetters} from "vuex";
 
 export default {
-    props: ['click_event', 'show', 'id_name'],
+    data: function () {
+        return {
+            'show': false
+        }
+    },
+    props: ['id_name'],
     computed: mapGetters([
         'pw_toggle'
-    ])
+    ]),
+    methods: {
+        password_toggle: function (e) {
+            this.show = e.target.checked;
+
+            this.$emit('pw_toggle_event', {
+                'checked': this.show
+            });
+        },
+    }
 }
 </script>
 

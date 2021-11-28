@@ -17,8 +17,7 @@
                                 />
                             </div>
                             <PasswordToggleButton
-                                :click_event="old_password_toggle_button"
-                                :show="old_password_show"
+                                v-on:pw_toggle_event="old_password_toggle_button"
                                 :id_name="'old_password_toggle_button'"
                             />
                         </div>
@@ -44,8 +43,7 @@
                                        v-on:input="ban_update_password" :type="pw_toggle(new_password_show).type">
                             </div>
                             <PasswordToggleButton
-                                :click_event="new_password_toggle_button"
-                                :show="new_password_show"
+                                v-on:pw_toggle_event="new_password_toggle_button"
                                 :id_name="'new_password_toggle_button'"
                             />
                         </div>
@@ -100,10 +98,10 @@ export default {
     },
     methods: {
         old_password_toggle_button: function (e) {
-            this.old_password_show = e.target.checked;
+            this.old_password_show = e.checked;
         },
         new_password_toggle_button: function (e) {
-            this.new_password_show = e.target.checked;
+            this.new_password_show = e.checked;
         },
         ban_update_password: function () {
             this.old_password_disabled = !this.between(this.old_password.length, 8, 32);

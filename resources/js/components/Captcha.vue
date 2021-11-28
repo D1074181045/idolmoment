@@ -2,7 +2,7 @@
     <div style="user-select: none;">
         <div v-if="!captcha_loaded" class="btn-loading captcha-loading captcha-size"></div>
         <img class="captcha-size" style="border-radius: 0.25rem;cursor: pointer;" :src="captcha_src" v-on:click="captcha_reset"
-             v-on:load="captcha_loaded_event" :style="captcha_style()"
+             v-on:load="captcha_loaded_event" v-show="captcha_loaded"
         />
     </div>
 </template>
@@ -16,15 +16,7 @@ export default {
             captcha_loaded: false
         }
     },
-    mounted: function(){
-        this.$on('reset', this.captcha_reset);
-    },
     methods: {
-        captcha_style: function () {
-            return {
-                'display' : this.captcha_loaded ? 'block' : 'none'
-            };
-        },
         captcha_loaded_event: function () {
             this.captcha_loaded = true;
         },
@@ -36,7 +28,7 @@ export default {
 }
 </script>
 
-<style scoped>
+<style>
     .captcha-size {
         width: 130px;
         height: 39px;

@@ -37,8 +37,7 @@
                 </div>
 
                 <PasswordToggleButton
-                    :click_event="password_toggle_button"
-                    :show="password_show"
+                    v-on:pw_toggle_event="password_toggle_button"
                     :id_name="'password_toggle_button'"
                 />
             </div>
@@ -106,7 +105,7 @@ export default {
             this.$router.push({name: 'login'});
         },
         password_toggle_button: function (e) {
-            this.password_show = e.target.checked;
+            this.password_show = e.checked;
         },
         ban: function () {
             this.password_disabled = this.password !== this.password_confirmation || !this.between(this.password.length, 8, 32);

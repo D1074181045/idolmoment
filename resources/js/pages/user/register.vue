@@ -38,8 +38,7 @@
                 </div>
 
                 <PasswordToggleButton
-                    :click_event="password_toggle_button"
-                    :show="password_show"
+                    v-on:pw_toggle_event="password_toggle_button"
                     :id_name="'password_toggle_button'"
                 />
             </div>
@@ -112,7 +111,7 @@ export default {
     },
     methods: {
         password_toggle_button: function (e) {
-            this.password_show = e.target.checked;
+            this.password_show = e.checked;
         },
         ban_register: function () {
             this.username_disabled = !this.between(this.username.length, 5, 15);
@@ -148,7 +147,7 @@ export default {
                 this.username = this.password = this.password_confirmation = "";
                 this.registering = false;
                 this.captcha = "";
-                this.$refs.captcha.$emit('reset');
+                this.$refs.captcha.captcha_reset();
                 this.ban_register();
             });
         },

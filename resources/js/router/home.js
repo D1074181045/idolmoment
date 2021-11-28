@@ -1,14 +1,14 @@
 import Vue from 'vue';
 import Router from "vue-router";
 
-import index from '../pages/home/index.vue';
-import active_idol from '../pages/home/active-idol.vue';
-import profile from '../pages/home/profile.vue';
-import rebirth from '../pages/home/rebirth.vue';
-import chatroom from '../pages/home/chatroom.vue';
-import create_profile from '../pages/home/create-profile.vue';
-import update_password from '../pages/home/update-password.vue';
-import send from '../pages/auth/verification/send.vue';
+import index from '~/pages/home/index.vue';
+import active_idol from '~/pages/home/active-idol.vue';
+import profile from '~/pages/home/profile.vue';
+import rebirth from '~/pages/home/rebirth.vue';
+import chatroom from '~/pages/home/chatroom.vue';
+import create_profile from '~/pages/home/create-profile.vue';
+import update_password from '~/pages/home/update-password.vue';
+import send from '~/pages/auth/verification/send.vue';
 
 Vue.use(Router);
 
