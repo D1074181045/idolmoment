@@ -90,8 +90,7 @@ try {
             this.load_my_profile().then(() => {
                 if (store.state.personal_profile_status) {
                     this.keyup_unlock_character();
-                    this.unlock_character_event();
-                    this.danger_event();
+                    this.shared_worker_event();
                 }
             }).finally(() => {
                 this.loaded = true;
@@ -160,12 +159,40 @@ try {
                     })
                 }
             },
-            unlock_character_event: function () {
-                Echo.private(`unlock-character-channel-${store.state.channel}`)
-                    .listen('.unlock-character-event', ({character}) => {
-                        console.log("DEBUG", '獲得新偶像', character);
-                        unlock_character_message(character);
-                    });
+            shared_worker_event: function () {
+                let Worker = new SharedWorker(`./js/shared_worker.js?channel=${store.state.channel}`);
+
+                window.onbeforeunload = () => {
+                    Worker.port.postMessage('CLOSE');
+                };
+
+                Worker.port.onmessage = ({data}) => {
+                    switch (data.channel) {
+                        case "unlock-character" : {
+                            console.log("DEBUG", '獲得新偶像', data.character);
+                            unlock_character_message(data.character);
+                            break;
+                        }
+                        case "danger" : {
+                            console.log("DEBUG", '緊急事件', {type: data.type, message: data.message});
+                            if (data.message) {
+                                if (this.clear_prompt_msg) clearTimeout(this.clear_prompt_msg);
+
+                                this.prompt_type = data.type;
+                                this.prompt_msg = data.message;
+
+                                this.load_my_profile().then(() => {
+                                    store.state.prompt_count++;
+                                });
+
+                                this.clear_prompt_msg = setTimeout(() => {
+                                    this.prompt_msg = null;
+                                }, 10000);
+                            }
+                            break;
+                        }
+                    }
+                };
 
                 function unlock_character_message (new_character_name) {
                     let character = '<div style="color: #DC3545;">' + new_character_name + '</div>';
@@ -177,26 +204,6 @@ try {
                         allowOutsideClick: false
                     });
                 }
-            },
-            danger_event: function () {
-                Echo.private(`danger-channel-${store.state.channel}`)
-                    .listen('.danger-event', ({type, message}) => {
-                        console.log("DEBUG", '緊急事件', {type: type, message: message});
-                        if (message) {
-                            if (this.clear_prompt_msg) clearTimeout(this.clear_prompt_msg);
-
-                            this.prompt_type = type;
-                            this.prompt_msg = message;
-
-                            this.load_my_profile().then(() => {
-                                store.state.prompt_count++;
-                            });
-
-                            this.clear_prompt_msg = setTimeout(() => {
-                                this.prompt_msg = null;
-                            }, 10000);
-                        }
-                    });
             }
         },
         router
