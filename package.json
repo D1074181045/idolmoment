@@ -25,6 +25,7 @@
         "mini-css-extract-plugin": "^1.4.0",
         "popper.js": "^1.16.1",
         "pusher-js": "^7.0.3",
+        "serviceworker-webpack-plugin": "^1.0.1",
         "shelljs": "^0.8.4",
         "vue": "^2.6.12",
         "vue-meta": "^2.4.0",

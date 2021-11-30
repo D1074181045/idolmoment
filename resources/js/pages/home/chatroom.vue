@@ -65,7 +65,7 @@ export default {
     },
     mounted: function () {
         this.tbody_scroll_position();
-        this.shared_worker_event();
+        this.service_worker_event();
     },
     activated: function () {
         this.cool_down_rec({name: 'chat'});
@@ -108,34 +108,37 @@ export default {
                     tbody.scrollTop = tbody.scrollHeight;
                 })
         },
-        shared_worker_event: function () {
-            let Worker = new SharedWorker(`./js/shared_worker.js?channel=${this.channel}`);
+        service_worker_event: function () {
+            if(navigator.serviceWorker) {
+                navigator.serviceWorker.addEventListener('message', ({data}) => {
+                    switch (data.channel) {
+                        case "chat" : {
+                            console.log("DEBUG", "新訊息", {
+                                name: data.name,
+                                nickname: data.nickname,
+                                message: data.message,
+                                created_at: data.chat_created_at
+                            })
 
-            Worker.port.onmessage = ({data}) => {
-                switch (data.channel) {
-                    case "chat" : {
-                        console.log("DEBUG", "新訊息", {
-                            name: data.name,
-                            nickname: data.nickname,
-                            message: data.message,
-                            created_at: data.chat_created_at
-                        })
+                            this.chat_messages.push({
+                                name: data.name,
+                                nickname: data.nickname,
+                                message: data.message,
+                                created_at: data.chat_created_at
+                            });
 
-                        this.chat_messages.push({
-                            name: data.name,
-                            nickname: data.nickname,
-                            message: data.message,
-                            created_at: data.chat_created_at
-                        });
+                            if (this.chat_messages.length > 100)
+                                this.chat_messages.shift();
 
-                        if (this.chat_messages.length > 100)
-                            this.chat_messages.shift();
-
-                        messages_updated = true;
-                        break;
+                            messages_updated = true;
+                            break;
+                        }
                     }
-                }
-            };
+                });
+                this.live = true;
+            } else {
+                this.live = false;
+            }
         },
         create_message: function () {
             if (this.chat_ban.status) return;

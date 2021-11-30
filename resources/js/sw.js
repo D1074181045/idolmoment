@@ -1,0 +1,30 @@
+importScripts('pusher.worker.min.js');
+
+const url = new URL(location.href);
+const channel = url.searchParams.get('channel');
+
+const pusher = new Pusher('bfddb21a2101f2af2297', {
+    cluster: 'ap3',
+    authEndpoint: '/broadcasting/auth',
+});
+
+
+[
+    ['private-chat-channel', 'chat-event', 'chat'],
+    [`private-unlock-character-channel-${channel}`, 'unlock-character-event', 'unlock-character'],
+    [`private-danger-channel-${channel}`, 'danger-event', 'danger']
+].forEach((v) => {
+    pusher.subscribe(v[0])
+        .bind(v[1], function (data) {
+            broadcast({'channel': v[2], ...data});
+        });
+})
+
+const broadcast = (message) => {
+    self.clients.matchAll({includeUncontrolled: true, type: 'window'})
+        .then((clients) => {
+            clients.forEach((client) => {
+                client.postMessage(message)
+            })
+        })
+}

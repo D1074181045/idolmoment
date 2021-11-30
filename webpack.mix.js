@@ -1,6 +1,8 @@
 const { join } = require('path')
 const mix = require('laravel-mix');
 
+const ServiceWorkerWebpackPlugin = require('serviceworker-webpack-plugin');
+
 /*
  |--------------------------------------------------------------------------
  | Mix Asset Management
@@ -17,7 +19,13 @@ mix.webpackConfig({
         alias: {
             '~': join(__dirname, './resources/js')
         }
-    }
+    },
+    plugins: [
+        new ServiceWorkerWebpackPlugin({
+            entry: join(__dirname, 'resources/js/sw.js'),
+            filename: '/js/sw.js'
+        })
+    ]
 })
 
 if (mix.inProduction()) {
@@ -30,6 +38,7 @@ if (mix.inProduction()) {
                 },
                 output: {
                     comments: false // 去除所有註解
+
                 }
             }
         }
