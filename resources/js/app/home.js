@@ -1,6 +1,6 @@
 import Vue from 'vue';
 
-import {mapActions} from "vuex";
+import {mapActions, mapState} from "vuex";
 
 import store from '~/store';
 import router from "~/router/home";
@@ -24,6 +24,13 @@ class vue_global {
             } else {
                 return false;
             }
+        };
+
+        Vue.prototype.sw_register = () => {
+            if (navigator.serviceWorker)
+                return navigator.serviceWorker.register(`/js/sw.js?channel=${store.state.channel}&id=1638382744257`);
+            else
+                return null;
         }
     }
 }
@@ -79,6 +86,11 @@ try {
             loading: Loading
         },
         store,
+        computed: mapState([
+            "personal_profile_status",
+            "api_prefix",
+            "prompt_count"
+        ]),
         data: function () {
             return {
                 loaded: false,
@@ -88,7 +100,7 @@ try {
         },
         created: function () {
             this.load_my_profile().then(() => {
-                if (store.state.personal_profile_status) {
+                if (this.personal_profile_status) {
                     this.keyup_unlock_character();
                     this.service_worker_event();
                 }
@@ -153,32 +165,30 @@ try {
                 })
 
                 function unlock_character (character_name) {
-                    const url = `${store.state.api_prefix}/unlock-character`;
+                    const url = `${this.api_prefix}/unlock-character`;
                     axios.post(url, {
                         character_name: character_name,
                     })
                 }
             },
             service_worker_event: function () {
-                if(navigator.serviceWorker) {
+                if(this.sw_register()) {
                     navigator.serviceWorker.addEventListener('message', ({data}) => {
                         switch (data.channel) {
                             case "unlock-character" : {
-                                console.log("DEBUG", '獲得新偶像', data.character);
+                                console.log('[獲得新偶像]', data.character);
                                 unlock_character_message(data.character);
                                 break;
                             }
                             case "danger" : {
-                                console.log("DEBUG", '緊急事件', {type: data.type, message: data.message});
+                                console.log('[緊急事件]', {type: data.type, message: data.message});
                                 if (data.message) {
                                     if (this.clear_prompt_msg) clearTimeout(this.clear_prompt_msg);
 
                                     this.prompt_type = data.type;
                                     this.prompt_msg = data.message;
 
-                                    this.load_my_profile().then(() => {
-                                        store.state.prompt_count++;
-                                    });
+                                    this.load_my_profile();
 
                                     this.clear_prompt_msg = setTimeout(() => {
                                         this.prompt_msg = null;
@@ -188,8 +198,6 @@ try {
                             }
                         }
                     })
-
-                    navigator.serviceWorker.register(`./js/sw.js?channel=${store.state.channel}&id=1638382744257`);
                 }
 
                 function unlock_character_message (new_character_name) {

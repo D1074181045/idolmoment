@@ -102,8 +102,7 @@ const store = new Vuex.Store({
                         commit('load_my_profile', res);
                         resolve();
                     }).catch((err) => {
-                        state.personal_profile_status = false;
-                        reject();
+                        reject(err);
                     })
             })
         },
@@ -124,7 +123,7 @@ const store = new Vuex.Store({
 
                         state.ban_type[type_name].status = true;
                         state.ban_type[type_name].time = Remaining_time;
-                        console.log("DEBUG", `${type_name}冷卻開始`, state.ban_type[type_name]);
+                        console.log('[冷卻開始]', type_name, state.ban_type[type_name]);
 
                         const timeout = setInterval(() => {
                             Remaining_time = Math.ceil((time - Date.now()) / 1000);
@@ -133,7 +132,7 @@ const store = new Vuex.Store({
                             if (Remaining_time < 1) {
                                 state.ban_type[type_name].status = false;
                                 state.ban_type[type_name].time = null;
-                                console.log("DEBUG", `${type_name}冷卻結束`);
+                                console.log('[冷卻結束]', type_name);
                                 clearInterval(timeout);
                                 resolve();
                             }

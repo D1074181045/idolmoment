@@ -79,14 +79,14 @@ export default {
         this.observer = new IntersectionObserver(this.onElementObserved);
     },
     activated: function () {
+        if (this.own_character_list) this.default_select();
+
         this.get_own_character().then(() => {
             const lazyImages = document.querySelectorAll('img.lazyload');
             lazyImages.forEach((image) => {
                 this.observer.observe(image)
             });
         });
-
-        if (this.own_character_list) this.default_select();
     },
     methods: {
         onElementObserved: function (entries, observer) {
@@ -136,7 +136,7 @@ export default {
                 })
         },
         select_character: function (character_name) {
-            console.log("DEBUG", "選取偶像", character_name);
+            console.log("[選取偶像]", character_name);
             this.selected_character = character_name;
             this.rebirth_disabled = false;
         },

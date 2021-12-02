@@ -8,7 +8,6 @@ const pusher = new Pusher('bfddb21a2101f2af2297', {
     authEndpoint: '/broadcasting/auth',
 });
 
-
 [
     ['private-chat-channel', 'chat-event', 'chat'],
     [`private-unlock-character-channel-${channel}`, 'unlock-character-event', 'unlock-character'],
@@ -28,3 +27,11 @@ const broadcast = (message) => {
             })
         })
 }
+
+self.addEventListener('message', ({data}) => {
+    switch (data.check) {
+        case 'chat': {
+            broadcast({'channel': 'chat-status', 'status': true});
+        }
+    }
+});

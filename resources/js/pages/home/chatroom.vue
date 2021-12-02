@@ -38,8 +38,8 @@
 import {msg} from '~/styles';
 import {mapActions, mapState} from "vuex";
 
-var put_bottom = true;
-var messages_updated = false;
+let put_bottom = true;
+let messages_updated = false;
 
 export default {
     data: function () {
@@ -68,6 +68,19 @@ export default {
         this.service_worker_event();
     },
     activated: function () {
+        const sw_register = this.sw_register();
+
+        if (sw_register) {
+            sw_register.then(worker => {
+                if (worker.installing)
+                    worker.installing.postMessage({'check': 'chat'});
+                else if (worker.active)
+                    worker.active.postMessage({'check': 'chat'});
+            });
+        }
+
+        console.log('[live-status]', this.live);
+
         this.cool_down_rec({name: 'chat'});
         this.get_chats();
     },
@@ -109,11 +122,11 @@ export default {
                 })
         },
         service_worker_event: function () {
-            if(navigator.serviceWorker) {
+            if(this.sw_register()) {
                 navigator.serviceWorker.addEventListener('message', ({data}) => {
                     switch (data.channel) {
                         case "chat" : {
-                            console.log("DEBUG", "新訊息", {
+                            console.log("[新訊息]", {
                                 name: data.name,
                                 nickname: data.nickname,
                                 message: data.message,
@@ -133,11 +146,15 @@ export default {
                             messages_updated = true;
                             break;
                         }
+                        case "chat-status" : {
+                            this.live = data.status;
+                            console.log('[live-status]', this.live)
+                        }
                     }
                 });
-                this.live = true;
             } else {
                 this.live = false;
+                console.log('[live-status]', this.live);
             }
         },
         create_message: function () {
