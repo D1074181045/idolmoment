@@ -22,11 +22,11 @@
                 </tr>
                 <tr>
                     <th class="table-info">人氣</th>
-                    <td>{{ NumberFormat(profile.popularity) }}
-                        <div style="display: inline" v-if="next_ability.popularity">
-                            → {{ NumberFormat(next_ability.popularity) }}
-                        </div>
-                    </td>
+                    <AbilityPrevOrNext
+                        :prev_ability="prev_ability.popularity"
+                        :next_ability="next_ability.popularity"
+                        :ability="profile.popularity"
+                    />
                     <td>
                         <Like :like_num="like_num"
                               :dislike_num="dislike_num"
@@ -36,51 +36,57 @@
                 </tr>
                 <tr>
                     <th class="table-info">名聲</th>
-                    <td colspan="2">{{ NumberFormat(profile.reputation) }}
-                        <div style="display: inline" v-if="next_ability.reputation">
-                            → {{ NumberFormat(next_ability.reputation) }}
-                        </div>
-                    </td>
+                    <AbilityPrevOrNext
+                        :prev_ability="prev_ability.reputation"
+                        :next_ability="next_ability.reputation"
+                        :ability="profile.reputation"
+                        :colspan="2"
+                    />
                 </tr>
                 <tr>
                     <th class="table-info">最大生命值</th>
-                    <td colspan="2">{{ NumberFormat(profile.max_vitality) }}
-                        <div style="display: inline" v-if="next_ability.max_vitality">
-                            → {{ NumberFormat(next_ability.max_vitality) }}
-                        </div>
-                    </td>
+                    <AbilityPrevOrNext
+                        :prev_ability="prev_ability.max_vitality"
+                        :next_ability="next_ability.max_vitality"
+                        :ability="profile.max_vitality"
+                        :colspan="2"
+                    />
                 </tr>
                 <tr>
                     <th class="table-info">目前生命值</th>
-                    <td colspan="2">{{ NumberFormat(profile.current_vitality) }}
-                        <div style="display: inline" v-if="next_ability.current_vitality">
-                            → {{ NumberFormat(next_ability.current_vitality) }}
-                        </div>
-                    </td>
+                    <AbilityPrevOrNext
+                        :prev_ability="prev_ability.current_vitality"
+                        :next_ability="next_ability.current_vitality"
+                        :ability="profile.current_vitality"
+                        :colspan="2"
+                    />
                 </tr>
                 <tr>
                     <th class="table-info">精力</th>
-                    <td colspan="2">{{ NumberFormat(profile.energy) }}
-                        <div style="display: inline" v-if="next_ability.energy">
-                            → {{ NumberFormat(next_ability.energy) }}
-                        </div>
-                    </td>
+                    <AbilityPrevOrNext
+                        :prev_ability="prev_ability.energy"
+                        :next_ability="next_ability.energy"
+                        :ability="profile.energy"
+                        :colspan="2"
+                    />
                 </tr>
                 <tr>
                     <th class="table-info">抗壓性</th>
-                    <td colspan="2">{{ NumberFormat(profile.resistance) }}
-                        <div style="display: inline" v-if="next_ability.resistance">
-                            → {{ NumberFormat(next_ability.resistance) }}
-                        </div>
-                    </td>
+                    <AbilityPrevOrNext
+                        :prev_ability="prev_ability.resistance"
+                        :next_ability="next_ability.resistance"
+                        :ability="profile.resistance"
+                        :colspan="2"
+                    />
                 </tr>
                 <tr>
                     <th class="table-info">魅力</th>
-                    <td colspan="2">{{ NumberFormat(profile.charm) }}
-                        <div style="display: inline" v-if="next_ability.charm">
-                            → {{ NumberFormat(next_ability.charm) }}
-                        </div>
-                    </td>
+                    <AbilityPrevOrNext
+                        :prev_ability="prev_ability.charm"
+                        :next_ability="next_ability.charm"
+                        :ability="profile.charm"
+                        :colspan="2"
+                    />
                 </tr>
                 <tr>
                     <th class="table-secondary">轉生次數</th>
@@ -150,6 +156,7 @@ import {msg} from '~/styles';
 import {mapState, mapGetters, mapActions} from "vuex";
 import Avatar from "~/components/Avatar";
 import Like from "~/components/Like";
+import AbilityPrevOrNext from "~/components/AbilityPrevOrNext";
 import {signature_re, teetee_re} from "~/regex";
 
 export default {
@@ -168,15 +175,17 @@ export default {
             ],
             class_signature_disabled: false,
             teetee_updating: false,
-            signature: null,
-            teetee: null,
-            next_ability: {}
+            signature: this.$store.state.profile.signature,
+            teetee: this.$store.state.profile.teetee,
+            prev_ability: {},
+            next_ability: {},
         }
     },
     components: {
         msg,
         Avatar,
-        Like
+        Like,
+        AbilityPrevOrNext
     },
     computed: {
         ...mapState([
@@ -197,43 +206,42 @@ export default {
             'disabled_class'
         ])
     },
-    beforeRouteLeave: function (to, from, next) {
-        Object.keys(this.next_ability).forEach((key) => {
-            if (this.next_ability[key])
-                this.profile[key] = this.next_ability[key];
-        });
-
-        next();
-    },
     watch: {
         prompt_count: function () {
-            this.next_ability = {};
+            if (Object.keys(this.next_ability).length)
+                this.prev_ability = {...this.next_ability};
+
+            this.init_ability('next');
         }
     },
-    mounted: function () {
+    mounted: async function () {
+        if (!this.first_load) {
+            await this.load_my_profile();
+        }
+
         this.signature = this.profile.signature;
         this.teetee = this.profile.teetee;
 
-        if (!this.first_load) {
-            this.load_my_profile().then(() => {
-                this.signature = this.profile.signature;
-                this.teetee = this.profile.teetee;
+        this.cool_down_rec({name: 'activity'});
+        this.cool_down_rec({name: 'cooperation'});
+        this.cool_down_rec({name: 'signature'}).then(this.ban_signature);
 
-                this.cool_down_rec({name: 'activity'});
-                this.cool_down_rec({name: 'cooperation'});
-                this.cool_down_rec({name: 'signature'}).then(this.ban_signature);
-            });
-        } else {
-            this.cool_down_rec({name: 'activity'});
-            this.cool_down_rec({name: 'cooperation'});
-            this.cool_down_rec({name: 'signature'}).then(this.ban_signature);
-        }
+        this.init_ability('prev');
+        this.init_ability('next');
     },
     methods: {
         ...mapActions([
             'load_my_profile',
             'cool_down_rec'
         ]),
+        init_ability: function (type) {
+            [
+                'charm', 'current_vitality', 'energy', 'max_vitality',
+                'popularity', 'reputation', 'resistance'
+            ].forEach((key) => {
+                this[`${type}_ability`][key] = this.profile[key];
+            })
+        },
         ban_signature: function () {
             this.class_signature_disabled = !signature_re.test(this.signature);
 
@@ -293,8 +301,9 @@ export default {
                     this.cool_down_rec({name: 'activity', time: res.activity_time});
 
                     Object.keys(res.ability).forEach((key) => {
-                        this.profile[key] = this.next_ability[key] ? this.next_ability[key] : this.profile[key];
-                        this.next_ability[key] = this.profile[key] !== res.ability[key] ? res.ability[key] : null;
+                        this.prev_ability[key] = this.profile[key];
+                        this.profile[key] = res.ability[key];
+                        this.next_ability[key] = this.profile[key];
                     });
                 }
             }).catch(() => {
@@ -317,8 +326,9 @@ export default {
                     this.cool_down_rec({name: 'cooperation', time: res.cooperation_time});
 
                     Object.keys(res.ability).forEach((key) => {
-                        this.profile[key] = this.next_ability[key] ? this.next_ability[key] : this.profile[key];
-                        this.next_ability[key] = this.profile[key] !== res.ability[key] ? res.ability[key] : null;
+                        this.prev_ability[key] = this.profile[key];
+                        this.profile[key] = res.ability[key];
+                        this.next_ability[key] = this.profile[key];
                     });
                 }
             }).catch(() => {

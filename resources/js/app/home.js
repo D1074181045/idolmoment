@@ -87,9 +87,7 @@ try {
         },
         store,
         computed: mapState([
-            "personal_profile_status",
-            "api_prefix",
-            "prompt_count"
+            "personal_profile_status"
         ]),
         data: function () {
             return {
@@ -165,7 +163,7 @@ try {
                 })
 
                 function unlock_character (character_name) {
-                    const url = `${this.api_prefix}/unlock-character`;
+                    const url = `${store.state.api_prefix}/unlock-character`;
                     axios.post(url, {
                         character_name: character_name,
                     })
@@ -188,7 +186,9 @@ try {
                                     this.prompt_type = data.type;
                                     this.prompt_msg = data.message;
 
-                                    this.load_my_profile();
+                                    this.load_my_profile().then(() => {
+                                        store.state.prompt_count++;
+                                    });
 
                                     this.clear_prompt_msg = setTimeout(() => {
                                         this.prompt_msg = null;

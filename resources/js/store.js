@@ -94,7 +94,7 @@ const store = new Vuex.Store({
     },
     actions: {
         load_my_profile: function ({commit, state}) {
-            const url = `${this.state.api_prefix}/my-profile`;
+            const url = `${state.api_prefix}/my-profile`;
 
             return new Promise(function (resolve, reject) {
                 axios.get(url)
