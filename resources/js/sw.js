@@ -3,9 +3,10 @@ importScripts('pusher.worker.min.js');
 const url = new URL(location.href);
 const channel = url.searchParams.get('channel');
 
-const pusher = new Pusher('bfddb21a2101f2af2297', {
-    cluster: 'ap3',
+const pusher = new Pusher(process.env.MIX_PUSHER_APP_KEY, {
+    cluster: process.env.MIX_PUSHER_APP_CLUSTER,
     authEndpoint: '/broadcasting/auth',
+    forceTLS: true,
 });
 
 [

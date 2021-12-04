@@ -126,24 +126,7 @@ export default {
                 navigator.serviceWorker.addEventListener('message', ({data}) => {
                     switch (data.channel) {
                         case "chat" : {
-                            console.log("[新訊息]", {
-                                name: data.name,
-                                nickname: data.nickname,
-                                message: data.message,
-                                created_at: data.chat_created_at
-                            })
-
-                            this.chat_messages.push({
-                                name: data.name,
-                                nickname: data.nickname,
-                                message: data.message,
-                                created_at: data.chat_created_at
-                            });
-
-                            if (this.chat_messages.length > 100)
-                                this.chat_messages.shift();
-
-                            messages_updated = true;
+                            update_messages(data);
                             break;
                         }
                         case "chat-status" : {
@@ -153,8 +136,39 @@ export default {
                     }
                 });
             } else {
-                this.live = false;
-                console.log('[live-status]', this.live);
+                Echo.private('chat-channel')
+                    .subscribed(() => {
+                        this.live = true;
+                        console.log('[live-status]', this.live);
+                    })
+                    .error(() => {
+                        this.live = false;
+                        console.log('[live-status]', this.live);
+                    })
+                    .listen('.chat-event', (data) => {
+                        update_messages(data);
+                    });
+            }
+
+            const update_messages = (data) => {
+                console.log("[新訊息]", {
+                    name: data.name,
+                    nickname: data.nickname,
+                    message: data.message,
+                    created_at: data.chat_created_at
+                })
+
+                this.chat_messages.push({
+                    name: data.name,
+                    nickname: data.nickname,
+                    message: data.message,
+                    created_at: data.chat_created_at
+                });
+
+                if (this.chat_messages.length > 100)
+                    this.chat_messages.shift();
+
+                messages_updated = true;
             }
         },
         create_message: function () {

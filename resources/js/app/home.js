@@ -28,7 +28,7 @@ class vue_global {
 
         Vue.prototype.sw_register = () => {
             if (navigator.serviceWorker)
-                return navigator.serviceWorker.register(`/js/sw.js?channel=${store.state.channel}&id=1638382744257`);
+                return navigator.serviceWorker.register(`/js/sw.js?channel=${store.state.channel}&id=1638636845702`);
             else
                 return null;
         }
@@ -174,33 +174,28 @@ try {
                     navigator.serviceWorker.addEventListener('message', ({data}) => {
                         switch (data.channel) {
                             case "unlock-character" : {
-                                console.log('[獲得新偶像]', data.character);
                                 unlock_character_message(data.character);
                                 break;
                             }
                             case "danger" : {
-                                console.log('[緊急事件]', {type: data.type, message: data.message});
-                                if (data.message) {
-                                    if (this.clear_prompt_msg) clearTimeout(this.clear_prompt_msg);
-
-                                    this.prompt_type = data.type;
-                                    this.prompt_msg = data.message;
-
-                                    this.load_my_profile().then(() => {
-                                        store.state.prompt_count++;
-                                    });
-
-                                    this.clear_prompt_msg = setTimeout(() => {
-                                        this.prompt_msg = null;
-                                    }, 10000);
-                                }
+                                danger_event(data);
                                 break;
                             }
                         }
                     })
+                } else {
+                    Echo.private(`unlock-character-channel-${store.state.channel}`)
+                        .listen('.unlock-character-event', ({character}) => {
+                            unlock_character_message(character);
+                        });
+                    Echo.private(`danger-channel-${store.state.channel}`)
+                        .listen('.danger-event', (data) => {
+                            danger_event(data);
+                        });
                 }
 
                 function unlock_character_message (new_character_name) {
+                    console.log('[獲得新偶像]', new_character_name);
                     let character = '<div style="color: #DC3545;">' + new_character_name + '</div>';
 
                     return Swal.fire({
@@ -209,6 +204,24 @@ try {
                         icon: "success",
                         allowOutsideClick: false
                     });
+                }
+
+                function danger_event (data) {
+                    console.log('[緊急事件]', {type: data.type, message: data.message});
+                    if (data.message) {
+                        if (this.clear_prompt_msg) clearTimeout(this.clear_prompt_msg);
+
+                        this.prompt_type = data.type;
+                        this.prompt_msg = data.message;
+
+                        this.load_my_profile().then(() => {
+                            store.state.prompt_count++;
+                        });
+
+                        this.clear_prompt_msg = setTimeout(() => {
+                            this.prompt_msg = null;
+                        }, 10000);
+                    }
                 }
             }
         },
