@@ -136,6 +136,10 @@ try {
                     focusCancel: true,
                 }).then((result) => {
                     if (result.isConfirmed) {
+                        this.sw_register().then(swr => {
+                            swr.unregister();
+                        })
+
                         document.location.href = '/logout';
                         localStorage.removeItem('token');
                     }
