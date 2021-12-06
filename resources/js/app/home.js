@@ -26,11 +26,21 @@ class vue_global {
             }
         };
 
-        Vue.prototype.sw_register = () => {
-            if (navigator.serviceWorker)
-                return navigator.serviceWorker.register(`/js/sw.js?channel=${store.state.channel}&id=1638636845702`);
-            else
+        Vue.prototype.sw_register = (to_activation = true) => {
+            const serviceWorker = navigator.serviceWorker;
+
+            if (serviceWorker) {
+                const register = serviceWorker.register(`/js/sw.js?channel=${store.state.channel}&id=1638636845702`);
+
+                if (to_activation) {
+                    register.then(swr => {
+                        if (swr.active) swr.active.postMessage('active');
+                    })
+                }
+                return register;
+            } else {
                 return null;
+            }
         }
     }
 }
@@ -170,7 +180,9 @@ try {
                 }
             },
             service_worker_event: function () {
-                if(this.sw_register()) {
+                const sw_register = this.sw_register();
+
+                if(sw_register) {
                     navigator.serviceWorker.addEventListener('message', ({data}) => {
                         switch (data.channel) {
                             case "unlock-character" : {
@@ -233,6 +245,7 @@ try {
 
         if (store.state.personal_profile_status) {
             Vue.prototype.first_load = false;
+            Vue.prototype.sw_register();
             next();
         } else {
             if (to.name !== "create-profile" &&

@@ -68,14 +68,16 @@ export default {
         this.service_worker_event();
     },
     activated: function () {
-        const sw_register = this.sw_register();
+        const sw_register = this.sw_register(false);
 
         if (sw_register) {
-            sw_register.then(worker => {
-                if (worker.installing)
-                    worker.installing.postMessage({'check': 'chat'});
-                else if (worker.active)
-                    worker.active.postMessage({'check': 'chat'});
+            sw_register.then(swr => {
+                let worker;
+
+                if (swr.installing) worker = swr.installing;
+                else if (swr.active) worker = swr.active;
+
+                worker.postMessage({'check': 'chat'});
             });
         }
 
@@ -122,7 +124,7 @@ export default {
                 })
         },
         service_worker_event: function () {
-            if(this.sw_register()) {
+            if(this.sw_register(false)) {
                 navigator.serviceWorker.addEventListener('message', ({data}) => {
                     switch (data.channel) {
                         case "chat" : {
