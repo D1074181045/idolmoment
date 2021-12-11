@@ -26,17 +26,20 @@ class vue_global {
             }
         };
 
-        Vue.prototype.sw_register = (to_activation = true) => {
+        Vue.prototype.SwRegister = () => {
             const serviceWorker = navigator.serviceWorker;
 
             if (serviceWorker) {
-                const register = serviceWorker.register(`/js/sw.js?channel=${store.state.channel}&id=1638636845702`);
+                const register = serviceWorker.register(`/js/sw.js`);
+                register.then(swr => {
+                    swr.update();
 
-                if (to_activation) {
-                    register.then(swr => {
-                        if (swr.active) swr.active.postMessage('active');
-                    })
-                }
+                    let worker;
+                    if (swr.active) worker = swr.active;
+                    else if (swr.installing) worker = swr.installing;
+
+                    worker.postMessage({'check': 'connect_pusher', 'channel': store.state.channel});
+                })
                 return register;
             } else {
                 return null;
@@ -136,10 +139,6 @@ try {
                     focusCancel: true,
                 }).then((result) => {
                     if (result.isConfirmed) {
-                        this.sw_register().then(swr => {
-                            swr.unregister();
-                        })
-
                         document.location.href = '/logout';
                         localStorage.removeItem('token');
                     }
@@ -184,9 +183,9 @@ try {
                 }
             },
             service_worker_event: function () {
-                const sw_register = this.sw_register();
+                const SwRegister = this.SwRegister();
 
-                if(sw_register) {
+                if(SwRegister) {
                     navigator.serviceWorker.addEventListener('message', ({data}) => {
                         switch (data.channel) {
                             case "unlock-character" : {
@@ -222,7 +221,7 @@ try {
                     });
                 }
 
-                function danger_event (data) {
+                const danger_event = (data) => {
                     console.log('[緊急事件]', {type: data.type, message: data.message});
                     if (data.message) {
                         if (this.clear_prompt_msg) clearTimeout(this.clear_prompt_msg);
@@ -249,7 +248,7 @@ try {
 
         if (store.state.personal_profile_status) {
             Vue.prototype.first_load = false;
-            Vue.prototype.sw_register();
+            Vue.prototype.SwRegister();
             next();
         } else {
             if (to.name !== "create-profile" &&

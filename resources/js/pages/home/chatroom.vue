@@ -68,10 +68,10 @@ export default {
         this.service_worker_event();
     },
     activated: function () {
-        const sw_register = this.sw_register(false);
+        const SwRegister = this.SwRegister();
 
-        if (sw_register) {
-            sw_register.then(swr => {
+        if (SwRegister) {
+            SwRegister.then(swr => {
                 let worker;
 
                 if (swr.installing) worker = swr.installing;
@@ -124,7 +124,7 @@ export default {
                 })
         },
         service_worker_event: function () {
-            if(this.sw_register(false)) {
+            if(this.SwRegister()) {
                 navigator.serviceWorker.addEventListener('message', ({data}) => {
                     switch (data.channel) {
                         case "chat" : {
