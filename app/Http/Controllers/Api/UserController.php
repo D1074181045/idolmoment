@@ -22,18 +22,6 @@ class UserController extends Controller
     use ThrottlesLogins;
 
     /**
-     * Get the login username to be used by the controller.
-     *
-     * @return string
-     */
-    public function username()
-    {
-        return 'username';
-    }
-
-    public int $decayMinutes = 3;
-
-    /**
      * 登入訊息
      *
      * @param Request $request

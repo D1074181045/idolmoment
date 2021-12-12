@@ -12,6 +12,18 @@ trait ThrottlesLogins
 {
     use _ThrottlesLogins, InteractsWithTime;
 
+    public int $decayMinutes = 3;
+
+    /**
+     * Get the login username to be used by the controller.
+     *
+     * @return string
+     */
+    public function username()
+    {
+        return 'username';
+    }
+
     /**
      * Increment the login attempts for the user.
      *
