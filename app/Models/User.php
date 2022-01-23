@@ -42,7 +42,7 @@ class User extends Authenticatable implements JWTSubject
     public function OwnCharacter()
     {
         return $this->belongsToMany('App\Models\GameCharacter', 'own_characters',
-            'name', 'character_name', 'name')
+            'name', 'character_name', 'name', 'en_name')
             ->orderBy('own_characters.created_at');
     }
 

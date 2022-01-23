@@ -21,8 +21,8 @@ class CreateLikeTable extends Migration
             $table->enum('type', ['dislike', 'like']);
 
             $table->primary(['from_name', 'to_name']);
-            $table->foreign('from_name')->on('users')->references('name')->onDelete('cascade')->onUpdate('cascade');
-            $table->foreign('to_name')->on('users')->references('name')->onDelete('cascade')->onUpdate('cascade');
+            $table->foreign('from_name')->on('game_info')->references('name')->onDelete('cascade')->onUpdate('cascade');
+            $table->foreign('to_name')->on('game_info')->references('name')->onDelete('cascade')->onUpdate('cascade');
 
             $table->timestamps();
         });
