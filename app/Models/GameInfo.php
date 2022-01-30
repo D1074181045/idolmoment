@@ -201,4 +201,24 @@ class GameInfo extends Model
             'graduate' => false
         ]);
     }
+
+    /**
+     * 是否為能力提升
+     *
+     * @param $key
+     * @return bool
+     */
+    public function isAbilityUpgrade($key) {
+        return $this->{$key} > $this->getOriginal($key);
+    }
+
+    /**
+     * 取得當前第一名的資料
+     *
+     * @param $query
+     * @return bool
+     */
+    public function scopeGetTop1($query) {
+        return $query->orderByDesc('popularity')->where('graduate', '!=', true)->first();
+    }
 }

@@ -103,10 +103,10 @@ class HomeController extends Controller
             config("cooldown.cooperation.$cooperation_type")
         );
 
-        unset($cooperation);
-
         $this->ability_upgrade_unlock_character($self_game_info);
         $this->ability_upgrade_unlock_character($teetee_game_info, 'opposite');
+
+        unset($cooperation);
 
         return response()->json([
             'status' => 1,
@@ -217,10 +217,10 @@ class HomeController extends Controller
             config("cooldown.operating.$operating_type")
         );
 
-        unset($operating);
-
         $this->ability_upgrade_unlock_character($self_game_info);
         $this->ability_upgrade_unlock_character($opposite_game_info, 'opposite');
+
+        unset($operating);
 
         return response()->json([
             'status' => 1,
@@ -261,94 +261,25 @@ class HomeController extends Controller
      */
     public function ability_upgrade_unlock_character($game_info, $target = 'self')
     {
-        $top_name = GameInfo::query()->orderByDesc('popularity')
-                    ->where('graduate', '!=', true)->first()->name;
+        $top_name = GameInfo::query()->getTop1()->name;
+        $au_cfg = config('au_unlk_char');
 
         // 人氣第一名
-        if ($top_name === $game_info->name) $this->unlock_character("Kiryu Coco", $target);
-
-        $popularity = $game_info->popularity;
-        switch ($popularity) {
-            case ($popularity >= 6500000):
-                $this->unlock_character("Tokino Sora", $target);
-                break;
-            case ($popularity >= 5500000):
-                $this->unlock_character("Airani Iofifteen", $target);
-                break;
-            case ($popularity >= 4000000):
-                $this->unlock_character("Himemori Luna", $target);
-                break;
-            case ($popularity >= 3000000):
-                $this->unlock_character("Momosuzu Nene", $target);
-                break;
-            case ($popularity >= 2000000):
-                $this->unlock_character("Ninomae Ina'nis", $target);
-                break;
-            case ($popularity >= 1000000):
-                $this->unlock_character("AZKi", $target);
-                break;
-            case ($popularity >= 500000):
-                $this->unlock_character("Shirogane Noel", $target);
-                break;
-            case ($popularity >= 250000):
-                $this->unlock_character("Omaru Polka", $target);
-                break;
-            case ($popularity >= 100000):
-                $this->unlock_character("Hoshimachi Suisei", $target);
-                break;
-            case ($popularity >= 50000):
-                $this->unlock_character("Amane Kanata", $target);
-                break;
-            case ($popularity >= 25000):
-                $this->unlock_character("Kureiji Ollie", $target);
-                break;
-            case ($popularity >= 10000):
-                $this->unlock_character("Nakiri Ayame", $target);
-                break;
+        if ($top_name === $game_info->name) {
+            $this->unlock_character(
+                $au_cfg['top1'], $target
+            );
         }
 
-        $reputation = $game_info->reputation;
-        switch ($reputation) {
-            case ($reputation >= 50000):
-                $this->unlock_character('Anya Melfissa', $target);
-                break;
-            case ($reputation >= 40000):
-                $this->unlock_character('Yozora Mel', $target);
-                break;
-            case ($reputation >= 30000):
-                $this->unlock_character('Shishiro Botan', $target);
-                break;
-            case ($reputation >= 15000):
-                $this->unlock_character('Oozora Subaru', $target);
-                break;
-            case ($reputation >= 10000):
-                $this->unlock_character('Ookami Mio', $target);
-                break;
-            case ($reputation >= 5000):
-                $this->unlock_character('Murasaki Shion', $target);
-                break;
-            case ($reputation >= 1000):
-                $this->unlock_character('Tsunomaki Watame', $target);
-                break;
-        }
-
-        $charm = $reputation = $game_info->charm;
-        switch ($charm) {
-            case ($charm >= 5000):
-                $this->unlock_character('Roboco San', $target);
-                break;
-            case ($charm >= 4000):
-                $this->unlock_character('Pavolia Reine', $target);
-                break;
-            case ($charm >= 2000):
-                $this->unlock_character('Aki Rosenthal', $target);
-                break;
-            case ($charm >= 1000):
-                $this->unlock_character('Ayunda Risu', $target);
-                break;
-            case ($charm >= 500):
-                $this->unlock_character('Yuzuki Choco', $target);
-                break;
+        foreach ($au_cfg['ability_upgrade'] as $key => $value) {
+            if ($game_info->isAbilityUpgrade($key)) {
+                $attr = $game_info->{$key};
+                foreach ($value as $char_name => $num) {
+                    if ($attr >= $num) {
+                        $this->unlock_character($char_name, $target);
+                    }
+                }
+            }
         }
     }
 
@@ -510,9 +441,9 @@ class HomeController extends Controller
             config("cooldown.activity.$activity_type")
         );
 
-        unset($activity);
-
         $this->ability_upgrade_unlock_character($self_game_info);
+
+        unset($activity);
 
         return response()->json([
             'status' => 1,
