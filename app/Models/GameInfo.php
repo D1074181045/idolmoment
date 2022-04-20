@@ -141,7 +141,7 @@ class GameInfo extends Model
      * @param $user_popularity
      */
     public function scopeActiveIdol($query, $user_popularity) {
-        $query->join('game_characters', 'game_characters.en_name', '=', 'game_info.use_character')
+        $query->join('game_characters', 'game_info.use_character', '=', 'game_characters.en_name')
             ->where('popularity' , '<=', $user_popularity)
             ->select('name', 'use_character', 'img_file_name', 'popularity', 'reputation', 'nickname', 'signature', 'tc_name', 'graduate')
             ->orderby('popularity', 'DESC');
@@ -154,7 +154,7 @@ class GameInfo extends Model
      * @param string $nickname
      */
     public function scopeSearchName($query, string $nickname) {
-        $query->join('game_characters', 'game_characters.en_name', '=', 'game_info.use_character')
+        $query->join('game_characters', 'game_info.use_character', '=', 'game_characters.en_name')
             ->where('nickname' , '=', $nickname)
             ->select('name', 'use_character', 'img_file_name', 'popularity', 'reputation', 'nickname', 'signature', 'tc_name', 'graduate')
             ->orderby('popularity', 'DESC');

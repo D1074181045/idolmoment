@@ -138,6 +138,8 @@ const store = new Vuex.Store({
                             }
                         }, 1000)
                     } else {
+                        state.ban_type[type_name].status = false;
+                        state.ban_type[type_name].time = null;
                         resolve();
                     }
                 } else {
