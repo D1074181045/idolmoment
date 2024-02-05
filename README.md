@@ -12,6 +12,14 @@
 - via git clone or download
 - Edit `.env` and set your database connection or other details
 
+#### Version
+
+```bash
+php 8.0.12
+composer 2.0.9
+node 8.17.0 
+```
+
 #### Packages
 
 ```bash

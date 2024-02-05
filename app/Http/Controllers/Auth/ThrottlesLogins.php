@@ -13,6 +13,7 @@ trait ThrottlesLogins
     use _ThrottlesLogins, InteractsWithTime;
 
     public int $decayMinutes = 3;
+    public int $maxAttempts = 5;
 
     /**
      * Get the login username to be used by the controller.

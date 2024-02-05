@@ -1,0 +1,10 @@
+{
+  "name": "偶像時刻",
+  "short_name": "偶像時刻",
+  "description": "偶像時刻, Hololive 二創網頁遊戲, 非營利相關, 網頁介面參考 我的桐人",
+  "start_url": "/",
+  "id": "/",
+  "display": "standalone",
+  "background_color": "#FAFAFA",
+  "orientation": "portrait-primary"
+}

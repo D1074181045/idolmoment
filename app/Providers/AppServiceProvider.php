@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Request;
@@ -35,8 +36,10 @@ class AppServiceProvider extends ServiceProvider
         //
         Schema::defaultStringLength(255);
 
-        if (env('APP_ENV') == 'production') {
+        if (app()->isProduction()) {
             URL::forceScheme('https');
+        } else {
+            Model::preventLazyLoading();
         }
     }
 }

@@ -53,4 +53,5 @@ mix
     .sass('resources/sass/pages/user.scss', 'public/css/app.user.css')
     .sass('resources/sass/app.scss', 'public/css')
     .styles(['resources/css/app.css', 'public/css/app.css'], 'public/css/app.css')
+	.copy('resources/json/pwa-use-manifest.json', 'public/pwa-use-manifest.json')
     .version();

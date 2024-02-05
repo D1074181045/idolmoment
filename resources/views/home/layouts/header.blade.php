@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-md navbar-light bg-dark-blue fixed-top" style="min-width: 400px;padding: 0;">
+<nav class="navbar navbar-expand-md navbar-light bg-dark-blue fixed-top" style="padding: 0;">
     <span class="navbar-logo" style="padding: 10px 1rem;"><b style="font-size: 20px;user-select: none;color: white;">偶像時刻</b></span>
     <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
             aria-controls="navbarSupportedContent1" aria-expanded="false" aria-label="Toggle navigation"
