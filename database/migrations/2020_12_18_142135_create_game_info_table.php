@@ -2,7 +2,6 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class CreateGameInfoTable extends Migration
@@ -34,11 +33,10 @@ class CreateGameInfoTable extends Migration
             $table->string('teetee', 12)->nullable()->comment('貼貼');
 
             $table->foreign(['name', 'use_character'])->on('own_characters')->references(['name', 'character_name'])->onDelete('cascade')->onUpdate('cascade');
+            $table->index('popularity', 'game_info_popularity_index');
 
             $table->timestamps();
         });
-
-        DB::statement('CREATE INDEX "game_info_popularity_index" ON "game_info" ("popularity" DESC)');
     }
 
     /**
