@@ -50,6 +50,7 @@ COPY . .
 
 RUN composer install
 
+RUN mkdir -p storage/framework/{sessions,views,cache}
 RUN chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R ug+rwx storage bootstrap/cache
 
@@ -58,10 +59,9 @@ COPY --from=frontend-deps /usr/local/lib/node_modules /usr/local/lib/node_module
 
 COPY --from=frontend-deps /var/www/html/node_modules /var/www/html/node_modules
 
-COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+RUN chmod +x ./entrypoint.sh
 
 EXPOSE 80
 
-ENTRYPOINT ["entrypoint.sh"]
+ENTRYPOINT ["./entrypoint.sh"]
 CMD ["apache2-foreground"]
