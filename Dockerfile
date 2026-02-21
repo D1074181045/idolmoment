@@ -61,5 +61,7 @@ COPY --from=frontend-deps /var/www/html/node_modules /var/www/html/node_modules
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
+EXPOSE 80
+
 ENTRYPOINT ["entrypoint.sh"]
 CMD ["apache2-foreground"]
