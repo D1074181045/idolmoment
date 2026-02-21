@@ -1,5 +1,5 @@
 services:
-  idolmoment-db:
+  db:
     image: mysql
     container_name: idolmoment-db
     restart: always
@@ -11,7 +11,7 @@ services:
     networks:
       - my_network
 
-  idolmoment-app:
+  app:
     build:
       context: .
       dockerfile: Dockerfile
@@ -27,7 +27,7 @@ services:
     volumes:
       - app_storage:/var/www/html/storage
     depends_on:
-      - idolmoment-db
+      - db
     networks:
       - my_network
 
