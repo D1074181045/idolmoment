@@ -30,7 +30,24 @@ class vue_global {
             const serviceWorker = navigator.serviceWorker;
 
             if (serviceWorker) {
-                const register = serviceWorker.register(`/js/sw.js`);
+                const resolveSwPath = () => {
+                    if (typeof window.fetch !== 'function') {
+                        return Promise.resolve('/js/sw.js');
+                    }
+
+                    return fetch('/mix-manifest.json', {cache: 'no-store'})
+                        .then((response) => response.ok ? response.json() : null)
+                        .then((manifest) => {
+                            if (manifest && manifest['/js/sw.js']) {
+                                return manifest['/js/sw.js'];
+                            }
+                            return '/js/sw.js';
+                        })
+                        .catch(() => '/js/sw.js');
+                };
+
+                const register = resolveSwPath()
+                    .then((swPath) => serviceWorker.register(swPath));
                 register.then(swr => {
                     swr.update();
 

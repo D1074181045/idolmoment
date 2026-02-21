@@ -1,0 +1,42 @@
+services:
+  idolmoment-db:
+    image: mysql
+    container_name: idolmoment-db
+    restart: always
+    environment:
+      - MYSQL_DATABASE=idolmoment
+      - MYSQL_ROOT_PASSWORD=VJN0fnw3bjg!tfn7ytm
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - my_network
+
+  idolmoment-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: idolmoment-app:latest
+    container_name: idolmoment-app
+    restart: always
+    ports:
+      - "10800:80"
+    environment:
+      - NPM_BUILD_SCRIPT=prod
+    env_file:
+      - ./.env
+    volumes:
+      - app_storage:/var/www/html/storage
+    depends_on:
+      - idolmoment-db
+    networks:
+      - my_network
+
+volumes:
+  app_storage:
+  mysql_data:
+
+networks:
+  my_network:
+    name: my_network
+    driver: bridge
+    external: true

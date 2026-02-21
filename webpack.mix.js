@@ -55,3 +55,5 @@ mix
     .styles(['resources/css/app.css', 'public/css/app.css'], 'public/css/app.css')
 	.copy('resources/json/pwa-use-manifest.json', 'public/pwa-use-manifest.json')
     .version();
+
+mix.version(['public/js/sw.js']);
