@@ -3,9 +3,9 @@ set -eu
 
 cd /var/www/html
 
-ONCE_FILE="${ENTRYPOINT_ONCE_FILE:-/var/www/html/storage/.entrypoint.initialized}"
+INIT_ONCE_FILE="/tmp/.entrypoint.initialized"
 
-if [ ! -f "${ONCE_FILE}" ]; then
+if [ ! -f "${INIT_ONCE_FILE}" ]; then
   if [ -z "${APP_KEY:-}" ]; then
     if [ -f .env ]; then
       php artisan key:generate
@@ -29,8 +29,8 @@ if [ ! -f "${ONCE_FILE}" ]; then
     npm run dev
   fi
 
-  mkdir -p "$(dirname "${ONCE_FILE}")"
-  touch "${ONCE_FILE}"
+  mkdir -p "$(dirname "${INIT_ONCE_FILE}")"
+  touch "${INIT_ONCE_FILE}"
 fi
 
 exec "$@"
