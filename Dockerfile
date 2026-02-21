@@ -18,11 +18,25 @@ RUN apt-get update \
         libzip-dev \
         libonig-dev \
         libxml2-dev \
+        libpq-dev \
+        libsqlite3-dev \
         libpng-dev \
         libjpeg62-turbo-dev \
         libfreetype6-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" bcmath exif gd intl mbstring pdo_mysql xml zip \
+    && docker-php-ext-install -j"$(nproc)" \
+        bcmath \
+        exif \
+        gd \
+        intl \
+        mbstring \
+        pdo_mysql \
+        pdo_pgsql \
+        pgsql \
+        pdo_sqlite \
+        sqlite3 \
+        xml \
+        zip \
     && a2enmod rewrite \
     && sed -ri -e "s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g" \
         /etc/apache2/sites-available/*.conf \
