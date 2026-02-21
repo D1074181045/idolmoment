@@ -32,9 +32,7 @@ RUN apt-get update \
         mbstring \
         pdo_mysql \
         pdo_pgsql \
-        pgsql \
         pdo_sqlite \
-        sqlite3 \
         xml \
         zip \
     && a2enmod rewrite \
