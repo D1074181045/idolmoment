@@ -50,7 +50,8 @@ COPY . .
 
 RUN composer install
 
-RUN mkdir -p storage/framework/{sessions,views,cache}
+RUN mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache
+
 RUN chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R ug+rwx storage bootstrap/cache
 
