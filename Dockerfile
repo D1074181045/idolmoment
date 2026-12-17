@@ -5,7 +5,7 @@ WORKDIR /var/www/html
 COPY package.json package-lock.json ./
 RUN npm install
 
-FROM php:8.0.12-apache
+FROM php:8.3-apache
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public \
     COMPOSER_ALLOW_SUPERUSER=1
@@ -16,24 +16,18 @@ RUN apt-get update \
         unzip \
         libicu-dev \
         libzip-dev \
-        libonig-dev \
-        libxml2-dev \
         libpq-dev \
-        libsqlite3-dev \
         libpng-dev \
         libjpeg62-turbo-dev \
-        libfreetype6-dev \
+        libfreetype-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" \
         bcmath \
         exif \
         gd \
         intl \
-        mbstring \
         pdo_mysql \
         pdo_pgsql \
-        pdo_sqlite \
-        xml \
         zip \
     && a2enmod rewrite \
     && sed -ri -e "s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g" \
@@ -42,13 +36,13 @@ RUN apt-get update \
         /etc/apache2/conf-available/*.conf \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=composer:2.0.9 /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
 COPY . .
 
-RUN composer install
+RUN composer install --no-interaction
 
 RUN chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R ug+rwx storage bootstrap/cache
