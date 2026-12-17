@@ -20,8 +20,8 @@ Laravel 8 + Vue 2 project.
 The current Docker setup in this repository uses:
 
 ```bash
-PHP      8.0.12
-Composer 2.0.9
+PHP      8.3
+Composer 2.x
 Node.js  8.17.0
 MySQL    8.0
 ```
