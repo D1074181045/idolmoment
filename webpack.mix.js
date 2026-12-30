@@ -14,6 +14,8 @@ const ServiceWorkerWebpackPlugin = require('serviceworker-webpack-plugin');
  |
  */
 
+mix.setPublicPath('public');
+
 mix.webpackConfig({
     resolve: {
         alias: {

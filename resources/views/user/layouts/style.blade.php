@@ -1,5 +1,5 @@
 <!-- Bootstrap CSS -->
-{{ Html::style( mix('css/app.css')) }}
-{{ Html::style( mix('css/app.user.css')) }}
+<link rel="stylesheet" href="{{ mix('css/app.css') }}">
+<link rel="stylesheet" href="{{ mix('css/app.user.css') }}">
 
 @yield('styles')

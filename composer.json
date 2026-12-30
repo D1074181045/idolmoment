@@ -8,30 +8,25 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^7.4|^8.0",
+        "php": "^8.3",
         "ext-bcmath": "*",
         "ext-pdo": "*",
-        "fideloper/proxy": "^4.4",
-        "fruitcake/laravel-cors": "^2.0",
-        "guzzlehttp/guzzle": "^7.3",
-        "laravel/framework": "^8.12",
-        "laravel/tinker": "^2.5",
-        "laravel/ui": "v3.3.0",
-        "laravelcollective/html": "^6.2",
-        "laravelium/sitemap": "^8.0",
-        "mews/captcha": "^3.2",
-        "overtrue/laravel-lang": "~5.0",
-        "pusher/pusher-php-server": "v4.1.5",
-        "tymon/jwt-auth": "dev-develop",
-        "vinkla/hashids": "^9.1"
+        "guzzlehttp/guzzle": "^7.19",
+        "laravel/framework": "^13.0",
+        "laravel/reverb": "^1.15",
+        "laravel/tinker": "^3.0",
+        "laravel/ui": "^4.6",
+        "mews/captcha": "^3.5",
+        "predis/predis": "^3.8.2",
+        "pusher/pusher-php-server": "^7.3",
+        "tymon/jwt-auth": "^2.3",
+        "vinkla/hashids": "^14.0"
     },
     "require-dev": {
-        "facade/ignition": "^2.5",
-        "fakerphp/faker": "^1.9.1",
-        "mockery/mockery": "^1.4.2",
-        "nunomaduro/collision": "^5.0",
-        "phpunit/phpunit": "^9.3.3",
-		"heroku/heroku-buildpack-php": "*"
+        "fakerphp/faker": "^1.24",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.10",
+        "phpunit/phpunit": "^12.5"
     },
     "config": {
         "optimize-autoloader": true,
@@ -55,7 +50,7 @@
             "Tests\\": "tests/"
         }
     },
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "prefer-stable": true,
     "scripts": {
         "post-autoload-dump": [

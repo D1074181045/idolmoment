@@ -3,11 +3,9 @@ set -eu
 
 cd /var/www/html
 
-INIT_ONCE_FILE="/tmp/.entrypoint.initialized"
-
 if [ -z "${APP_KEY:-}" ]; then
   if [ -f .env ]; then
-    php artisan key:generate
+    php artisan key:generate --force
   else
     export APP_KEY="$(php artisan key:generate --show)"
   fi
@@ -15,23 +13,10 @@ fi
 
 if [ -z "${JWT_SECRET:-}" ]; then
   if [ -f .env ]; then
-    php artisan jwt:secret
+    php artisan jwt:secret --force
   else
     export JWT_SECRET="$(php artisan jwt:secret --show)"
   fi
-fi
-
-if [ ! -f "${INIT_ONCE_FILE}" ]; then
-  BUILD_SCRIPT="${NPM_BUILD_SCRIPT:-prod}"
-  
-  if [ "${BUILD_SCRIPT}" = "prod" ]; then
-    npm run prod
-  else
-    npm run dev
-  fi
-
-  mkdir -p "$(dirname "${INIT_ONCE_FILE}")"
-  touch "${INIT_ONCE_FILE}"
 fi
 
 exec "$@"

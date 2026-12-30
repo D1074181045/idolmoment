@@ -4,7 +4,9 @@
 @section('dog_content')
     <p style="text-align: center"><a href="{{ route('game-character.all') }}">返回角色</a></p>
     @include('management.message.list')
-    {!! Form::model($game_character, ['action' => ['\App\Http\Controllers\ManagementController@update_game_character', $game_character->en_name], 'method' => 'patch']) !!}
-    @include('management.game.character.form', ['submitButtonText' => '更新資料'])
-    {!! Form::close() !!}
+    <form action="{{ route('game-character.update', $game_character->en_name) }}" method="POST">
+        @csrf
+        @method('patch')
+        @include('management.game.character.form', ['submitButtonText' => '更新資料'])
+    </form>
 @endsection

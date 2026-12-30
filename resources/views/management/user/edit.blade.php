@@ -5,8 +5,10 @@
 
     <p style="text-align: center"><a href="{{ route('user.all') }}">返回首頁</a></p>
     @include('management.message.list')
-    {!! Form::model($user, ['action' => ['\App\Http\Controllers\ManagementController@update_user', $user->id], 'method' => 'patch']) !!}
-    @include('management.user.form', ['submitButtonText' => '更新資料'])
-    {!! Form::close() !!}
+    <form action="{{ route('user.update', $user->id) }}" method="POST">
+        @csrf
+        @method('patch')
+        @include('management.user.form', ['submitButtonText' => '更新資料'])
+    </form>
 
 @endsection

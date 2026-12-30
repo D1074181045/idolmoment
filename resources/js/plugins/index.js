@@ -1,5 +1,5 @@
 require('./bootstrap');
-require('./pusher');
+require('./laravel-echo');
 require('./axios');
 
 window.Swal = require('sweetalert2');

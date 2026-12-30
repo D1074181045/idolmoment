@@ -65,26 +65,22 @@ export default {
     },
     mounted: function () {
         this.tbody_scroll_position();
-        this.service_worker_event();
     },
     activated: function () {
-        const SwRegister = this.SwRegister();
-
-        if (SwRegister) {
-            SwRegister.then(swr => {
-                let worker;
-
-                if (swr.installing) worker = swr.installing;
-                else if (swr.active) worker = swr.active;
-
-                worker.postMessage({'check': 'chat'});
-            });
-        }
-
-        console.log('[live-status]', this.live);
+        this.socket_event();
 
         this.cool_down_rec({name: 'chat'});
         this.get_chats();
+    },
+    deactivated: function () {
+        if (window.Echo) {
+            Echo.leave('chat-channel');
+            if (this._onPusherStateChange && Echo.connector && Echo.connector.pusher) {
+                Echo.connector.pusher.connection.unbind('state_change', this._onPusherStateChange);
+                this._onPusherStateChange = null;
+            }
+        }
+        this.live = false;
     },
     methods: {
         ...mapActions([
@@ -123,33 +119,31 @@ export default {
                     tbody.scrollTop = tbody.scrollHeight;
                 })
         },
-        service_worker_event: function () {
-            if(this.SwRegister()) {
-                navigator.serviceWorker.addEventListener('message', ({data}) => {
-                    switch (data.channel) {
-                        case "chat" : {
-                            update_messages(data);
-                            break;
-                        }
-                        case "chat-status" : {
-                            this.live = data.status;
-                            console.log('[live-status]', this.live)
-                        }
-                    }
-                });
-            } else {
-                Echo.private('chat-channel')
-                    .subscribed(() => {
-                        this.live = true;
-                        console.log('[live-status]', this.live);
-                    })
-                    .error(() => {
-                        this.live = false;
-                        console.log('[live-status]', this.live);
-                    })
-                    .listen('.chat-event', (data) => {
-                        update_messages(data);
-                    });
+        socket_event: function () {
+            if (!window.Echo) {
+                this.live = false;
+                return;
+            }
+
+            let channel = Echo.private('chat-channel');
+
+            channel.listen('.chat-event', (data) => {
+                update_messages(data);
+            });
+
+            const connection = Echo.connector && Echo.connector.pusher ? Echo.connector.pusher.connection : null;
+            if (connection) {
+                this.live = connection.state === 'connected';
+                console.log('[live-status]', this.live);
+
+                if (this._onPusherStateChange) {
+                    connection.unbind('state_change', this._onPusherStateChange);
+                }
+                this._onPusherStateChange = ({ current }) => {
+                    this.live = current === 'connected';
+                    console.log('[live-status]', this.live);
+                };
+                connection.bind('state_change', this._onPusherStateChange);
             }
 
             const update_messages = (data) => {

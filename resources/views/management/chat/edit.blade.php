@@ -5,8 +5,10 @@
 
     <p style="text-align: center"><a href="{{ route('chat.all') }}">返回首頁</a></p>
     @include('management.message.list')
-    {!! Form::model($chat, ['action' => ['\App\Http\Controllers\ManagementController@update_chat', $chat->id], 'method' => 'patch']) !!}
-    @include('management.chat.form', ['submitButtonText' => '更新資料'])
-    {!! Form::close() !!}
+    <form action="{{ route('chat.update', $chat->id) }}" method="POST">
+        @csrf
+        @method('patch')
+        @include('management.chat.form', ['submitButtonText' => '更新資料'])
+    </form>
 
 @endsection

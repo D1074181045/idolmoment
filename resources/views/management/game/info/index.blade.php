@@ -8,17 +8,17 @@
             <div style="color: red;display:inline;font-weight:bold;">{{ $total_records }}</div>
         </span>
         <span style="margin-bottom: 5px;">
-            {!! Form::open(['action' => ['\App\Http\Controllers\ManagementController@search_game_info', 1], 'method' => 'get']) !!}
+            <form action="{{ route('game-info.search', ['page' => 1]) }}" method="GET">
                 查詢指定使用者
-                {!! Form::text('name', $name ?? null, ['class' => "form-control",  'style' => 'display: inline;width: 100px']) !!}
-                {!! Form::submit('查詢', ['class' =>"btn btn-info" ]) !!}
-            {!! Form::close() !!}
+                <input type="text" name="name" value="{{ $name ?? '' }}" class="form-control" style="display: inline;width: 100px">
+                <input type="submit" value="查詢" class="btn btn-info">
+            </form>
         </span>
         <span style="margin-bottom: 5px;">
-            {!! Form::open(['action' => ['\App\Http\Controllers\ManagementController@all_game_info', 1], 'method' => 'get']) !!}
+            <form action="{{ route('game-info.all', ['page' => 1]) }}" method="GET">
                 查詢全部
-                {!! Form::submit('查詢', ['class' =>"btn btn-info" ]) !!}
-            {!! Form::close() !!}
+                <input type="submit" value="查詢" class="btn btn-info">
+            </form>
         </span>
     </div>
     <br/>

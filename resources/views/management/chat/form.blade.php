@@ -5,22 +5,22 @@
     </tr>
     <tr>
         <td>暱稱</td>
-        <td>{!! Form::text('nickname', null, ['class' => 'form-control', 'disabled' => true]) !!}</td>
+        <td><input type="text" name="nickname" value="{{ old('nickname', $chat->nickname) }}" class="form-control" disabled></td>
     </tr>
     <tr>
         <td>使用者帳號</td>
-        <td>{!! Form::text('name', null, ['class' => 'form-control']) !!}</td>
+        <td><input type="text" name="name" value="{{ old('name', $chat->name) }}" class="form-control"></td>
     </tr>
     <tr>
         <td>訊息</td>
         <td>
-            {!! Form::textarea('message', null, ['class' => 'form-control']) !!}
+            <textarea name="message" class="form-control">{{ old('message', $chat->message) }}</textarea>
         </td>
     </tr>
     <tr>
         <td colspan="2">
-            {!! Form::submit($submitButtonText, ['class' => 'btn btn-info']) !!}
-            {!! Form::reset('重新填寫', ['class' => 'btn btn-info']) !!}
+            <input type="submit" value="{{ $submitButtonText }}" class="btn btn-info">
+            <input type="reset" value="重新填寫" class="btn btn-info">
         </td>
     </tr>
 </table>

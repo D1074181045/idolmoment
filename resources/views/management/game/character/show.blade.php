@@ -49,10 +49,11 @@
                 新增擁有的使用者
             </th>
             <td>
-                {!! Form::open(['action' => ['\App\Http\Controllers\ManagementController@create_own_character', $game_character->en_name]]) !!}
-                {!! Form::text('name', null, ['class' => "form-control d-inline", 'style' => 'width: 150px;']) !!}
-                {!! Form::submit('新增', ['class' => 'btn btn-info', 'style' => 'margin-left: 5px;']) !!}
-                {!! Form::close() !!}
+                <form action="{{ route('game-own-character.create', $game_character->en_name) }}" method="POST">
+                    @csrf
+                    <input type="text" name="name" class="form-control d-inline" style="width: 150px;">
+                    <input type="submit" value="新增" class="btn btn-info" style="margin-left: 5px;">
+                </form>
             </td>
         </tr>
     </table>
