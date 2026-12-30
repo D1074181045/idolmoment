@@ -41,7 +41,7 @@ services:
     container_name: idolmoment-app
     restart: always
     ports:
-      - "10800:80"
+      - "10800:8080"
     environment:
       - NPM_BUILD_SCRIPT=prod
     env_file:
