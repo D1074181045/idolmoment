@@ -1,0 +1,96 @@
+name: Security Scan (Trivy)
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    # 每週一 08:00 台北時間（00:00 UTC）定期掃描新揭露的 CVE
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan-fs:
+    name: Trivy Filesystem Scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run Trivy filesystem scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: "v0.77.0"
+          scan-type: "fs"
+          scan-ref: "."
+          scanners: "vuln,misconfig,secret"
+          severity: "CRITICAL,HIGH,MEDIUM"
+          limit-severities-for-sarif: "true"
+          format: "sarif"
+          output: "trivy-fs.sarif"
+          cache-dir: "${{ runner.temp }}/trivy-cache"
+          exit-code: "0"
+
+      - name: Upload SARIF to GitHub Security
+        # Fork PR 的 GITHUB_TOKEN 無 security-events 寫入權限，跳過上傳避免誤報失敗
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: "trivy-fs.sarif"
+          category: "trivy-fs"
+
+  scan-image:
+    name: Trivy Scheduled Image Scan (${{ matrix.arch }})
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            arch: amd64
+          - platform: linux/arm64
+            arch: arm64
+    permissions:
+      contents: read
+      packages: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Lowercase repository name
+        id: repo
+        run: echo "value=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Run Trivy image scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          # ci.yaml 建置 linux/amd64 與 linux/arm64 多架構映像，
+          # 在 amd64 runner 上需分別指定平台與獨立 category 上傳 SARIF
+          TRIVY_PLATFORM: ${{ matrix.platform }}
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          version: "v0.77.0"
+          scan-type: "image"
+          image-ref: ghcr.io/${{ steps.repo.outputs.value }}:latest
+          vuln-type: "os,library"
+          severity: "CRITICAL,HIGH"
+          limit-severities-for-sarif: "true"
+          format: "sarif"
+          output: "trivy-image-${{ matrix.arch }}.sarif"
+          cache-dir: "${{ runner.temp }}/trivy-cache"
+          exit-code: "0"
+
+      - name: Upload SARIF to GitHub Security
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: "trivy-image-${{ matrix.arch }}.sarif"
+          category: "trivy-image-${{ matrix.arch }}"
