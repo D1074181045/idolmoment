@@ -38,8 +38,8 @@ return [
     'connections' => [
 
         'main' => [
-            'salt' => env('APP_KEY'),
-            'length' => '25',
+            'salt' => (string) env('APP_KEY', ''),
+            'length' => 25,
             // 'alphabet' => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890'
         ],
 

@@ -31,6 +31,9 @@ try {
     </div>
 </div>
 @include('footer')
+<script>
+    window.__REVERB_CONFIG__ = @json(config('broadcasting.connections.reverb.client'));
+</script>
 @include('home.layouts.script')
 </body>
 </html>

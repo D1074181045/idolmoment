@@ -122,3 +122,21 @@ npm run dev
 # Production build
 npm run prod
 ```
+
+## Use WebSocket (Laravel-echo-server + Redis)
+
+- Add the following to **.env**
+  ```bash
+  BROADCAST_DRIVER=redis
+  CACHE_DRIVER=file
+  QUEUE_CONNECTION=redis
+  SESSION_DRIVER=file
+  SESSION_LIFETIME=120
+
+  REDIS_PREFIX=laravel_database_
+  REDIS_HOST=idolmoment-redis
+  REDIS_PASSWORD=
+  REDIS_PORT=6379
+  ```
+
+- Modify the **authHost** in **laravel-echo-server.json** to your own domain

@@ -18,7 +18,7 @@ class BrowserSupport
      */
     public function handle(Request $request, Closure $next)
     {
-        $agent = strtolower($_SERVER['HTTP_USER_AGENT']);
+        $agent = strtolower($request->userAgent() ?? '');
 
         switch (true) {
             case strpos($agent,"trident"):

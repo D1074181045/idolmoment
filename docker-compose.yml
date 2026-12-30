@@ -5,9 +5,31 @@ services:
     restart: always
     environment:
       - MYSQL_DATABASE=idolmoment
-      - MYSQL_ROOT_PASSWORD=VJN0fnw3bjg!tfn7ytm
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
     volumes:
-      - mysql_data:/var/lib/mysql
+      - mysql-data:/var/lib/mysql
+    networks:
+      - my_network
+
+  redis:
+    image: redis:alpine
+    container_name: idolmoment-redis
+    restart: always
+    volumes:
+      - redis-data:/data
+    networks:
+      - my_network
+
+  reverb:
+    image: ${APP_IMAGE:-ghcr.io/d1074181045/idolmoment:latest}
+    container_name: idolmoment-reverb
+    restart: unless-stopped
+    command: >
+      php artisan reverb:start
+    env_file:
+      - ./.env
+    depends_on:
+      - redis
     networks:
       - my_network
 
@@ -15,7 +37,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: idolmoment-app:latest
+    image: ${APP_IMAGE:-ghcr.io/d1074181045/idolmoment:latest}
     container_name: idolmoment-app
     restart: always
     ports:
@@ -25,15 +47,36 @@ services:
     env_file:
       - ./.env
     volumes:
-      - app_storage:/var/www/html/storage
+      - storage:/var/www/html/storage
     depends_on:
       - db
+      - redis
+      - reverb
+    networks:
+      - my_network
+
+  worker:
+    image: ${APP_IMAGE:-ghcr.io/d1074181045/idolmoment:latest}
+    container_name: idolmoment-worker
+    restart: unless-stopped
+    command: >
+      php artisan queue:work redis
+    env_file:
+      - ./.env
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      - db
+      - redis
+      - reverb
+      - app
     networks:
       - my_network
 
 volumes:
-  app_storage:
-  mysql_data:
+  mysql-data:
+  storage:
+  redis-data:
 
 networks:
   my_network:

@@ -31,9 +31,11 @@
                 <td>
                     <a class="btn btn-info" href="{{ route('chat.show', $chat->id) }}">顯示</a>
                     <a class="btn btn-info" href="{{ route('chat.edit', $chat->id) }}">修改</a>
-                    {!! Form::open(['url' => route('chat.delete', $chat->id), 'method' => 'delete', 'style' => 'display: unset;']) !!}
+                    <form action="{{ route('chat.delete', $chat->id) }}" method="POST" style="display: unset;">
+                        @csrf
+                        @method('delete')
                         <input class="btn btn-info" type="submit" value="刪除" onclick="return confirm('確定刪除？');"/>
-                    {!! Form::close() !!}
+                    </form>
                 </td>
             </tr>
         @endforeach

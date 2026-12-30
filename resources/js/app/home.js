@@ -25,43 +25,6 @@ class vue_global {
                 return false;
             }
         };
-
-        Vue.prototype.SwRegister = () => {
-            const serviceWorker = navigator.serviceWorker;
-
-            if (serviceWorker) {
-                const resolveSwPath = () => {
-                    if (typeof window.fetch !== 'function') {
-                        return Promise.resolve('/js/sw.js');
-                    }
-
-                    return fetch('/mix-manifest.json', {cache: 'no-store'})
-                        .then((response) => response.ok ? response.json() : null)
-                        .then((manifest) => {
-                            if (manifest && manifest['/js/sw.js']) {
-                                return manifest['/js/sw.js'];
-                            }
-                            return '/js/sw.js';
-                        })
-                        .catch(() => '/js/sw.js');
-                };
-
-                const register = resolveSwPath()
-                    .then((swPath) => serviceWorker.register(swPath));
-                register.then(swr => {
-                    swr.update();
-
-                    let worker;
-                    if (swr.active) worker = swr.active;
-                    else if (swr.installing) worker = swr.installing;
-
-                    worker.postMessage({'check': 'connect_pusher', 'channel': store.state.channel});
-                })
-                return register;
-            } else {
-                return null;
-            }
-        }
     }
 }
 
@@ -200,31 +163,18 @@ try {
                 }
             },
             service_worker_event: function () {
-                const SwRegister = this.SwRegister();
-
-                if(SwRegister) {
-                    navigator.serviceWorker.addEventListener('message', ({data}) => {
-                        switch (data.channel) {
-                            case "unlock-character" : {
-                                unlock_character_message(data.character);
-                                break;
-                            }
-                            case "danger" : {
-                                danger_event(data);
-                                break;
-                            }
-                        }
-                    })
-                } else {
-                    Echo.private(`unlock-character-channel-${store.state.channel}`)
-                        .listen('.unlock-character-event', ({character}) => {
-                            unlock_character_message(character);
-                        });
-                    Echo.private(`danger-channel-${store.state.channel}`)
-                        .listen('.danger-event', (data) => {
-                            danger_event(data);
-                        });
+                if (!window.Echo) {
+                    return;
                 }
+
+                Echo.private(`unlock-character-channel-${store.state.channel}`)
+                    .listen('.unlock-character-event', ({character}) => {
+                        unlock_character_message(character);
+                    });
+                Echo.private(`danger-channel-${store.state.channel}`)
+                    .listen('.danger-event', (data) => {
+                        danger_event(data);
+                    });
 
                 function unlock_character_message (new_character_name) {
                     console.log('[獲得新偶像]', new_character_name);
@@ -265,7 +215,6 @@ try {
 
         if (store.state.personal_profile_status) {
             Vue.prototype.first_load = false;
-            Vue.prototype.SwRegister();
             next();
         } else {
             if (to.name !== "create-profile" &&

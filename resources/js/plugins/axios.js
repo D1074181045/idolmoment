@@ -4,7 +4,7 @@ import store from "~/store";
 window.axios = axios.create();
 
 if (localStorage.token) {
-    window.axios.defaults.headers.common['Authorization'] = 'Bearer'.concat(' ', localStorage.token);
+    window.axios.defaults.headers.common['Authorization'] = `Bearer ${localStorage.token}`;
 }
 
 window.axios.interceptors.response.use(
@@ -13,7 +13,7 @@ window.axios.interceptors.response.use(
 
         if (token) {
             localStorage.token = token.substr(7);
-            window.axios.defaults.headers.common['Authorization'] = 'Bearer'.concat(' ', localStorage.token);
+            window.axios.defaults.headers.common['Authorization'] = `Bearer ${localStorage.token}`;
         }
 
         return response.data;

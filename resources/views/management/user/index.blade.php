@@ -7,17 +7,17 @@
             查詢使用者人數：<div style="color: red;display:inline;font-weight:bold;">{{ $total_records }}</div>
         </span>
         <span style="margin-bottom: 5px;">
-            {!! Form::open(['action' => ['\App\Http\Controllers\ManagementController@search_user', 1], 'method' => 'get']) !!}
+            <form action="{{ route('user.search', ['page' => 1]) }}" method="GET">
                 查詢指定使用者
-                {!! Form::text('name', $name ?? null, ['class' => "form-control", 'style' => 'display: inline;width: 100px']) !!}
-                {!! Form::submit('查詢', ['class' =>"btn btn-info" ]) !!}
-            {!! Form::close() !!}
+                <input type="text" name="name" value="{{ $name ?? '' }}" class="form-control" style="display: inline;width: 100px">
+                <input type="submit" value="查詢" class="btn btn-info">
+            </form>
         </span>
         <span style="margin-bottom: 5px;">
-            {!! Form::open(['action' => ['\App\Http\Controllers\ManagementController@all_user', 1], 'method' => 'get']) !!}
+            <form action="{{ route('user.all', ['page' => 1]) }}" method="GET">
                 查詢全部
-                {!! Form::submit('查詢', ['class' =>"btn btn-info" ]) !!}
-            {!! Form::close() !!}
+                <input type="submit" value="查詢" class="btn btn-info">
+            </form>
         </span>
     </div>
     <br/>

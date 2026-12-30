@@ -1,0 +1,280 @@
+name: CI / CD
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    # 每週一 02:00 UTC（台灣時間 10:00）定期以 Trivy 重新掃描最新映像與設定
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TRIVY_VERSION: "0.77.0"
+  TRIVY_SHA256_AMD64: "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
+  TRIVY_SHA256_ARM64: "fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595"
+
+jobs:
+  verify:
+    name: Lint, Test & Build
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, exif, gd, intl, mbstring, pdo_mysql, pdo_pgsql, pdo_sqlite, redis, xml, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
+      - name: Validate composer.json
+        run: composer validate --no-check-all
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: PHP syntax lint
+        run: find app config database routes tests -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Prepare Laravel environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan jwt:secret --force
+
+      - name: Artisan smoke check
+        run: |
+          php artisan --version
+          php artisan route:list
+
+      - name: Unit tests
+        # tests/Feature/ExampleTest.php 對未登入的 / 預期 200，但 UserAuth middleware 會重導向 302，先執行 Unit testsuite
+        run: ./vendor/bin/phpunit --testsuite Unit
+
+      - name: Validate Docker Compose config
+        run: docker compose config -q
+
+      - name: Cache frontend node_modules
+        id: npm-cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-${{ runner.arch }}-node8.17.0-${{ hashFiles('package-lock.json') }}
+
+      - name: Build frontend assets (Node 8.17.0)
+        # node-sass@^4.5.3 需要舊版 Node 8 / Python 2 編譯環境，使用與 Dockerfile 一致的 node:8.17.0 容器建置
+        run: |
+          docker run --rm \
+            -v "$PWD:/var/www/html" \
+            -w /var/www/html \
+            -e CACHE_HIT="${{ steps.npm-cache.outputs.cache-hit }}" \
+            -e HOST_UID="$(id -u)" \
+            -e HOST_GID="$(id -g)" \
+            node:8.17.0 \
+            sh -eu -c '
+              trap "chown -R \"${HOST_UID}:${HOST_GID}\" node_modules public 2>/dev/null || true" EXIT
+              if [ "$CACHE_HIT" != "true" ]; then
+                npm install --no-audit
+              fi
+              npm run prod
+            '
+
+  build-and-push:
+    name: Build ARM64 Image & Push to GHCR
+    needs: verify
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      repo_lower: ${{ steps.repo.outputs.value }}
+      image_tag: ${{ steps.repo.outputs.image_tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Lowercase repository name and image tag
+        id: repo
+        run: |
+          echo "value=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "image_tag=sha-${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ steps.repo.outputs.value }}
+          tags: |
+            type=raw,value=latest
+            type=raw,value=${{ steps.repo.outputs.image_tag }}
+
+      - name: Build and push linux/arm64 image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  trivy-config:
+    name: Trivy Config Scan (Dockerfile / Compose)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install Trivy binary (SHA-256 verified)
+        run: |
+          set -euo pipefail
+          ARCHIVE="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -fsSL -o "${RUNNER_TEMP}/${ARCHIVE}" \
+            "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/${ARCHIVE}"
+          echo "${TRIVY_SHA256_AMD64}  ${RUNNER_TEMP}/${ARCHIVE}" | sha256sum -c -
+          mkdir -p "${RUNNER_TEMP}/trivy-bin"
+          tar -xzf "${RUNNER_TEMP}/${ARCHIVE}" -C "${RUNNER_TEMP}/trivy-bin" trivy
+
+      - name: Scan IaC misconfigurations
+        run: |
+          set -euo pipefail
+          "${RUNNER_TEMP}/trivy-bin/trivy" config \
+            --severity CRITICAL,HIGH \
+            --format sarif \
+            --output "${RUNNER_TEMP}/trivy-config.sarif" \
+            --exit-code 0 \
+            .
+
+      - name: Upload Trivy config SARIF
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ${{ runner.temp }}/trivy-config.sarif
+          category: trivy-config
+
+  trivy-fs:
+    name: Trivy FS Scan (PR Lockfiles)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install Trivy binary (SHA-256 verified)
+        run: |
+          set -euo pipefail
+          ARCHIVE="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -fsSL -o "${RUNNER_TEMP}/${ARCHIVE}" \
+            "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/${ARCHIVE}"
+          echo "${TRIVY_SHA256_AMD64}  ${RUNNER_TEMP}/${ARCHIVE}" | sha256sum -c -
+          mkdir -p "${RUNNER_TEMP}/trivy-bin"
+          tar -xzf "${RUNNER_TEMP}/${ARCHIVE}" -C "${RUNNER_TEMP}/trivy-bin" trivy
+
+      - name: Scan filesystem vulnerabilities
+        run: |
+          set -euo pipefail
+          "${RUNNER_TEMP}/trivy-bin/trivy" fs \
+            --scanners vuln \
+            --severity CRITICAL,HIGH \
+            --format sarif \
+            --output "${RUNNER_TEMP}/trivy-fs.sarif" \
+            --exit-code 0 \
+            .
+
+      - name: Upload Trivy FS SARIF
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ${{ runner.temp }}/trivy-fs.sarif
+          category: trivy-fs
+
+  trivy-image:
+    name: Trivy Image Scan (ARM64)
+    needs: build-and-push
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/master' && needs.build-and-push.result == 'success')) }}
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install Trivy binary (SHA-256 verified)
+        run: |
+          set -euo pipefail
+          ARCHIVE="trivy_${TRIVY_VERSION}_Linux-ARM64.tar.gz"
+          curl -fsSL -o "${RUNNER_TEMP}/${ARCHIVE}" \
+            "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/${ARCHIVE}"
+          echo "${TRIVY_SHA256_ARM64}  ${RUNNER_TEMP}/${ARCHIVE}" | sha256sum -c -
+          mkdir -p "${RUNNER_TEMP}/trivy-bin"
+          tar -xzf "${RUNNER_TEMP}/${ARCHIVE}" -C "${RUNNER_TEMP}/trivy-bin" trivy
+
+      - name: Resolve target image reference
+        id: target
+        run: |
+          set -euo pipefail
+          REPO_LOWER="${GITHUB_REPOSITORY,,}"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "image=ghcr.io/${REPO_LOWER}:latest" >> "$GITHUB_OUTPUT"
+          else
+            echo "image=ghcr.io/${REPO_LOWER}:${{ needs.build-and-push.outputs.image_tag }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Scan container image vulnerabilities
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          "${RUNNER_TEMP}/trivy-bin/trivy" image \
+            --scanners vuln \
+            --severity CRITICAL,HIGH \
+            --format sarif \
+            --output "${RUNNER_TEMP}/trivy-image.sarif" \
+            --exit-code 0 \
+            "${{ steps.target.outputs.image }}"
+
+      - name: Upload Trivy image SARIF
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ${{ runner.temp }}/trivy-image.sarif
+          category: trivy-image

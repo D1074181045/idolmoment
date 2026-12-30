@@ -19,9 +19,9 @@
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC&display=swap" rel="stylesheet"/>
     <!-- Bootstrap CSS -->
-    {{ Html::style( mix('css/app.css')) }}
+    <link rel="stylesheet" href="{{ mix('css/app.css') }}">
     <!-- Sweetalert2 CSS -->
-    {{ Html::style( asset('css/sweetalert2.default.theme.css')) }}
+    <link rel="stylesheet" href="{{ asset('css/sweetalert2.default.theme.css') }}">
     <!-- Styles -->
     <style>
         /*! normalize.css v8.0.1 | MIT License | github.com/necolas/normalize.css */
