@@ -1,0 +1,502 @@
+// 星光舞台：玩家介面（不含管理後台）共用的配色與元件
+
+:root {
+    --font: 'Huninn', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+
+    // 亮色
+    --page: #f4effd;
+    --side: #fffdf8;
+    --aside: #eae1fa;
+    --card: #ffffff;
+    --raised: #ded0f6;
+    --line: #d9ccf1;
+    --text: #2f1f55;
+    --muted: #64528a;
+    --number: #a1245c;
+    --up: #14705a;
+    --down: #b3234f;
+    --action-shadow: #43307d;
+
+    // 兩種模式共用
+    --ink: #2a1740;
+    --butter: #ffd75e;
+    --pink: #ff86b3;
+    --cream: #fff5df;
+    --action: #6a4bb0;
+
+    // 沿用到 Bootstrap 的變數
+    --bg-color: var(--page);
+    --label-color: var(--text);
+    --h-color: var(--text);
+    --border-color: var(--line);
+}
+
+.dark {
+    --page: #231b45;
+    --side: #17102f;
+    --aside: #2d2159;
+    --card: #35256b;
+    --raised: #4d3a86;
+    --line: #43307d;
+    --text: #fff5df;
+    --muted: #cfc3ff;
+    --number: #ffd75e;
+    --up: #86e3c8;
+    --down: #ffb0c8;
+    --action-shadow: #17102f;
+
+    --bg-color: var(--page);
+    --label-color: var(--text);
+    --h-color: var(--text);
+    --border-color: var(--line);
+}
+
+body {
+    min-height: 100vh;
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--page);
+}
+
+h1, h2, h3, h4 {
+    color: inherit;
+}
+
+h1, h2, h3, h4, strong, b, th, dt {
+    font-weight: 400;
+}
+
+button, input {
+    font-family: inherit;
+}
+
+a {
+    color: var(--number);
+
+    &:hover {
+        color: var(--number);
+        text-decoration: underline;
+    }
+}
+
+button:focus:not(:focus-visible) {
+    outline: 0;
+}
+
+a, button, input, summary {
+    &:focus-visible {
+        outline: 3px solid var(--butter);
+        outline-offset: 2px;
+    }
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+// 按鈕
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 6px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--pink);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.3;
+    text-align: center;
+    cursor: pointer;
+    transition: filter .15s ease, transform .15s ease;
+
+    &:hover:not(:disabled) {
+        color: var(--ink);
+        text-decoration: none;
+        filter: brightness(1.08);
+    }
+
+    &:active:not(:disabled) {
+        transform: translateY(2px);
+    }
+
+    &:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    &.is-quiet {
+        background: var(--raised);
+        color: var(--text);
+    }
+
+    &.is-block {
+        display: flex;
+        width: 100%;
+    }
+
+    &.is-link {
+        min-height: 44px;
+        padding: 0 4px;
+        background: none;
+        color: var(--number);
+        font-size: 15px;
+    }
+}
+
+.icon-button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+
+    &:hover {
+        background: var(--card);
+    }
+}
+
+// 輸入欄
+.input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    padding: 0 16px;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 16px;
+    transition: border-color .2s ease;
+
+    &::placeholder {
+        color: #74638f;
+        opacity: 1;
+    }
+
+    &.is-valid {
+        border-color: #3fae92;
+    }
+
+    // 還沒輸入時不先顯示成錯誤
+    &.is-invalid:not(:placeholder-shown) {
+        border-color: #e8548a;
+    }
+
+    &:disabled {
+        opacity: .7;
+    }
+}
+
+body:not(.dark) .input {
+    border-color: var(--line);
+
+    &.is-valid {
+        border-color: #3fae92;
+    }
+
+    &.is-invalid:not(:placeholder-shown) {
+        border-color: #e8548a;
+    }
+}
+
+.field {
+    margin-bottom: 16px;
+
+    > label {
+        display: block;
+        margin: 0 0 6px;
+        font-size: 15px;
+        color: var(--muted);
+    }
+
+    > small {
+        display: block;
+        margin-top: 6px;
+        font-size: 13px;
+        color: var(--muted);
+    }
+}
+
+.field-row {
+    display: flex;
+    gap: 10px;
+}
+
+// 頁面內容
+.page-body {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 16px 16px 24px;
+
+    @media (min-width: 768px) {
+        padding: 20px 28px 28px;
+    }
+}
+
+.section {
+    margin-top: 20px;
+}
+
+.section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 12px;
+    min-height: 44px;
+    margin-bottom: 4px;
+
+    h2 {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.3;
+    }
+
+    // 剩餘時間放在標題旁，開始倒數時不會把按鈕往下推
+    .wait {
+        color: var(--muted);
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.note {
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.panel {
+    padding: 16px;
+    border-radius: 20px;
+    background: var(--card);
+
+    @media (min-width: 768px) {
+        padding: 20px;
+    }
+}
+
+// 能力數值
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+
+    > div {
+        padding: 10px 4px;
+        border-radius: 18px;
+        background: var(--card);
+        text-align: center;
+    }
+
+    dt {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    dd {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.3;
+        font-variant-numeric: tabular-nums;
+    }
+
+    @media (min-width: 768px) {
+        gap: 12px;
+
+        > div {
+            padding: 12px 16px;
+        }
+
+        dd {
+            font-size: 23px;
+        }
+    }
+}
+
+// 活動與操作
+.actions {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+
+    &.is-four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @media (min-width: 768px) {
+        gap: 12px;
+    }
+}
+
+.action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    margin-bottom: 5px;
+    padding: 12px 2px 10px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--action);
+    color: var(--cream);
+    box-shadow: 0 5px 0 var(--action-shadow);
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease, opacity .2s ease;
+
+    strong {
+        font-size: 14px;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+
+    small {
+        display: none;
+        padding: 0 4px;
+        font-size: 13px;
+        line-height: 1.4;
+        color: #efe9ff;
+    }
+
+    .scene-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    &:active:not(:disabled) {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 var(--action-shadow);
+    }
+
+    &:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    &.is-danger {
+        background: #a42a62;
+        box-shadow: 0 5px 0 #6b173e;
+
+        &:active:not(:disabled) {
+            box-shadow: 0 1px 0 #6b173e;
+        }
+    }
+
+    @media (min-width: 768px) {
+        padding: 14px 4px 12px;
+
+        strong {
+            font-size: 17px;
+        }
+
+        small {
+            display: block;
+        }
+
+        .scene-icon {
+            width: 40px;
+            height: 40px;
+        }
+    }
+}
+
+// 分頁標籤
+.tabs {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 6px;
+    max-width: 480px;
+
+    button {
+        min-height: 46px;
+        padding: 0 4px;
+        border: 0;
+        border-radius: 16px;
+        background: var(--card);
+        color: var(--text);
+        font-size: 15px;
+        cursor: pointer;
+
+        &[aria-pressed="true"] {
+            background: var(--butter);
+            color: var(--ink);
+        }
+    }
+}
+
+.count {
+    display: inline-block;
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 11px;
+    background: var(--pink);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 20px;
+    text-align: center;
+}
+
+.app-footer {
+    padding: 8px 16px 20px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+// 提示框
+.swal2-popup.swal2-popup {
+    border-radius: 24px;
+    background: var(--card);
+    color: var(--text);
+    font-family: var(--font);
+
+    .swal2-title {
+        color: var(--text);
+        font-weight: 400;
+    }
+
+    .swal2-html-container {
+        color: var(--muted);
+
+        // 伺服器與舊訊息帶有固定的紅字，改用配色內的顏色
+        div {
+            color: var(--number) !important;
+            font-size: 20px;
+        }
+    }
+
+    .swal2-styled {
+        min-height: 46px;
+        padding: 6px 24px;
+        border-radius: 16px;
+        background-color: var(--pink) !important;
+        color: var(--ink) !important;
+        font-size: 16px;
+    }
+
+    .swal2-styled.swal2-cancel {
+        background-color: var(--raised) !important;
+        color: var(--text) !important;
+    }
+}

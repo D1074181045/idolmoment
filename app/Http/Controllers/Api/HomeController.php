@@ -838,6 +838,8 @@ class HomeController extends Controller
                     'status' => 1,
                     'total_pages' => ceil($idol_count / $pageRow_records),
                     'max_popularity' => $max_popularity,
+                    // 本頁第一位的全服名次
+                    'first_rank' => GameInfo::query()->where('popularity', '>', $self_popularity)->count() + $startRow_records + 1,
                     'idol_list' => $idol_list
                 ]);
             }
@@ -993,7 +995,7 @@ class HomeController extends Controller
                 config('cooldown.chat')
             );
 
-            $chat_message->GameInfo;
+            $img_file_name = optional($chat_message->GameInfo->GameCharacter)->img_file_name;
             $chat_message = $chat_message->toArray();
 
             $name = $this->UserNameEncrypt2($chat_message['name']);
@@ -1002,7 +1004,7 @@ class HomeController extends Controller
             $chat_created_at = $chat_message['created_at'];
 
             try {
-                event(new ChatRoomEvent($name, $nickname, $message, $chat_created_at));
+                event(new ChatRoomEvent($name, $nickname, $message, $chat_created_at, $img_file_name));
             } catch (Exception $e) {
             }
 

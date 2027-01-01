@@ -1,26 +1,12 @@
 <template>
-    <div class="card">
-        <div class="card-header">
-            郵件驗證結果
-            <LightSwitch />
-        </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-lg-6 m-auto" style="text-align: center;">
-                    <div class="alert" :class="alert_class(success)">
-                        {{ message }}
-                    </div>
-                    <a class="btn btn-primary btn-block" :href="status_href(status)">
-                        {{ status_str(status) }}
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
+    <FormCard title="郵件驗證結果" light_switch>
+        <p v-if="message" class="form-card-message result" :class="{'is-success': success}">{{ message }}</p>
+        <a class="button is-block" :href="status_href(status)">{{ status_str(status) }}</a>
+    </FormCard>
 </template>
 
 <script>
-import LightSwitch from "~/components/LightSwitch";
+import FormCard from "~/components/FormCard";
 import store from "../../../store";
 
 export default {
@@ -32,7 +18,7 @@ export default {
         }
     },
     components: {
-        LightSwitch
+        FormCard
     },
     beforeRouteEnter: function (to, from, next) {
         console.log('to_list：', to);
@@ -73,10 +59,13 @@ export default {
                 default:
                     return '返回首頁';
             }
-        },
-        alert_class: function (success) {
-            return success ? 'alert-success' : 'alert-danger';
-        },
+        }
     }
 }
 </script>
+
+<style scoped>
+.result {
+    margin: 0 0 16px;
+}
+</style>

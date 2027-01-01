@@ -5,13 +5,12 @@
 <style scoped>
 .black-fan {
     display: inline-block;
-    padding: 0 7px;
-    border-radius: 4px;
-    background: #231b45;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: #17102f;
     color: #ffb0c8;
-    font-size: 12px;
-    line-height: 20px;
-    text-decoration: none;
+    font-size: 13px;
+    line-height: 22px;
     vertical-align: middle;
 }
 </style>

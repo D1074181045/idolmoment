@@ -1,64 +1,37 @@
 <template>
     <div>
-        <div class="tb">
-            <h3>選擇轉生偶像</h3>
-            <div style="display: flex;flex-wrap: wrap;">
-                <div class="character-frame" v-for="own_character in own_character_list">
-                    <div :class="character_select_status(own_character.en_name)"
-                         v-on:click="select_character(own_character.en_name)"
-                    >
-                        <Avatar
-                            :class_name="'img-big'"
-                            :img_file_name="own_character.img_file_name"
-                            :img_name="own_character.en_name"
-                            :lazy="true"
-                        />
-                        <div style="flex: auto;">
-                            <p style="margin-top: 1rem;">
-                                {{ own_character.introduction }}
-                            </p>
-                        </div>
-                        <table class="table">
-                            <tbody class="thead-light">
-                            <tr>
-                                <th class="text-center">英文名稱</th>
-                                <td>{{ own_character.en_name }}</td>
-                            </tr>
-                            <tr>
-                                <th class="text-center">中文名稱</th>
-                                <td>{{ own_character.tc_name }}</td>
-                            </tr>
-                            <tr>
-                                <th class="text-center">生命值</th>
-                                <td>{{ own_character.vitality }}</td>
-                            </tr>
-                            <tr>
-                                <th class="text-center">精力</th>
-                                <td>{{ own_character.energy }}</td>
-                            </tr>
-                            <tr>
-                                <th class="text-center">抗壓性</th>
-                                <td>{{ own_character.resistance }}</td>
-                            </tr>
-                            <tr>
-                                <th class="text-center">魅力</th>
-                                <td>{{ own_character.charm }}</td>
-                            </tr>
-                            </tbody>
-                        </table>
-                    </div>
+        <IdolHero v-if="selected" :character="selected" :name="selected.tc_name" :sub="selected.en_name">
+            <dl v-for="(side, index) in ['left', 'right']" :key="side" :slot="side" class="ability-list">
+                <div v-for="stat in stats.slice(index * 2, index * 2 + 2)" :key="stat.key">
+                    <dt>{{ stat.name }}</dt>
+                    <dd>{{ NumberFormat(selected[stat.key]) }}</dd>
                 </div>
+            </dl>
+        </IdolHero>
+        <div class="confirm" v-if="selected">
+            <button type="button" class="button is-block" :disabled="rebirth_disabled" v-on:click="to_rebirth">轉生成{{ selected.tc_name }}</button>
+        </div>
+        <div class="page-body">
+            <p class="introduction" v-if="selected">{{ selected.introduction }}</p>
+            <div class="section-head">
+                <h2>選擇轉生偶像</h2>
+                <span class="wait" v-if="own_character_list">已解鎖 {{ own_character_list.length }} 位</span>
+            </div>
+            <div class="characters">
+                <button type="button" class="character" v-for="own_character in own_character_list" :key="own_character.en_name"
+                        :aria-pressed="String(selected_character === own_character.en_name)" v-on:click="select_character(own_character.en_name)">
+                    <Avatar :img_file_name="own_character.img_file_name" :img_name="''" :lazy="true"/>
+                    <span>{{ own_character.tc_name }}</span>
+                </button>
             </div>
         </div>
-        <button class="btn btn-primary btn-block" style="margin: 0 0;"
-                :disabled="rebirth_disabled" v-on:click="to_rebirth">轉生
-        </button>
     </div>
 </template>
 
 <script>
-import { mapActions, mapState } from "vuex";
+import {mapActions, mapGetters, mapState} from "vuex";
 import Avatar from "~/components/Avatar";
+import IdolHero from "~/components/IdolHero";
 
 export default {
     data: function () {
@@ -67,13 +40,28 @@ export default {
             selected_character: "",
             own_character_list: null,
             observer: null,
+            stats: [
+                {key: 'vitality', name: '生命值'},
+                {key: 'energy', name: '精力'},
+                {key: 'resistance', name: '抗壓性'},
+                {key: 'charm', name: '魅力'}
+            ]
         }
     },
-    computed: mapState([
-        'api_prefix'
-    ]),
+    computed: {
+        ...mapState([
+            'api_prefix'
+        ]),
+        ...mapGetters([
+            'NumberFormat'
+        ]),
+        selected: function () {
+            return (this.own_character_list || []).find(({en_name}) => en_name === this.selected_character);
+        }
+    },
     components: {
-        Avatar
+        Avatar,
+        IdolHero
     },
     created: function () {
         this.observer = new IntersectionObserver(this.onElementObserved);
@@ -124,9 +112,6 @@ export default {
         default_select: function (item = 0) {
             this.select_character(this.own_character_list[item].en_name);
         },
-        character_select_status: function (character_name) {
-            return this.selected_character === character_name ? 'current-select' : 'not-select';
-        },
         get_own_character: function () {
             const url = `${this.api_prefix}/own-character`;
 
@@ -164,89 +149,78 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.table {
-    margin-bottom: 1px;
+.introduction {
+    max-width: 720px;
+    margin: 0 0 12px;
+    line-height: 1.7;
+}
 
-    th {
-        width: 120px;
+.ability-list {
+    margin: 0;
+
+    div {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 0;
+    }
+
+    dt {
+        color: #e3daff;
+    }
+
+    dd {
+        margin: 0;
+        font-variant-numeric: tabular-nums;
     }
 }
 
-.current-select {
-    border: 3px solid var(--primary-bg-color);
-    display: flex;
-    -webkit-flex-direction: column;
-            flex-direction: column;
-    height: 100%;
-    padding: 2px 4px;
-    -webkit-transition: all 0.2s ease 0s;
-            transition: all 0.2s ease 0s;
-    cursor: default;
+// 往下挑選時，轉生按鈕留在畫面上
+.confirm {
+    position: sticky;
+    top: 54px;
+    z-index: 2;
+    box-sizing: border-box;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    background: var(--page);
+
+    @media (min-width: 768px) {
+        top: 0;
+        padding: 14px 28px;
+    }
 }
 
-.not-select {
+.characters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px;
+
+    @media (min-width: 768px) {
+        grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+        gap: 12px;
+    }
+}
+
+.character {
+    min-width: 0;
+    padding: 5px 5px 10px;
     border: 3px solid transparent;
-    display: flex;
-    -webkit-flex-direction: column;
-            flex-direction: column;
-    height: 100%;
-    padding: 2px 4px;
-    -webkit-transition: all 0.2s ease 0s;
-            transition: all 0.2s ease 0s;
+    border-radius: 20px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.3;
     cursor: pointer;
-    &:hover {
-        border-color: rgb(119, 119, 119);
-    }
-}
 
-.character-frame {
-    width: 50%;
-
-    &:first-child {
-        width: 50%;
-        border-top: 1px solid var(--border-color);
-        border-bottom: 1px solid var(--border-color);
-        border-right: 1px solid var(--border-color);
-        border-left: 1px solid var(--border-color);
+    &[aria-pressed="true"] {
+        border-color: var(--butter);
+        background: var(--raised);
     }
 
-    &:nth-child(2) {
-        width: 50%;
-        border-top: 1px solid var(--border-color);
-        border-bottom: 1px solid var(--border-color);
-        border-right: 1px solid var(--border-color);
-    }
-
-    &:nth-child(odd) {
-        width: 50%;
-        border-bottom: 1px solid var(--border-color);
-        border-right: 1px solid var(--border-color);
-        border-left: 1px solid var(--border-color);
-    }
-
-    &:nth-child(even) {
-        width: 50%;
-        border-bottom: 1px solid var(--border-color);
-        border-right: 1px solid var(--border-color);
-    }
-
-    @media screen and (max-width: 640px) {
-        width: 100%;
-        border-right: 1px solid var(--border-color);
-        border-left: 1px solid var(--border-color);
-        border-bottom: 1px solid var(--border-color);
-
-        &:nth-child(odd) {
-            width: 100%;
-        }
-
-        &:nth-child(even) {
-            width: 100%;
-        }
-
-        &:last-child {
-            width: 100%;
-        }
+    .avatar {
+        margin-bottom: 8px;
+        border-radius: 14px;
     }
 }
 </style>

@@ -5,7 +5,8 @@ import {mapActions, mapState} from "vuex";
 import store from '~/store';
 import router from "~/router/home";
 
-import LightSwitch from "~/components/LightSwitch";
+import AppNav from "~/components/AppNav";
+import ChatRoom from "~/components/ChatRoom";
 import Loading from '~/components/Loading';
 import SceneStage from '~/components/scene/SceneStage';
 
@@ -78,18 +79,25 @@ try {
     new Vue({
         el: '#app',
         components: {
-            lightswitch: LightSwitch,
+            'app-nav': AppNav,
+            'chat-room': ChatRoom,
             loading: Loading,
             'scene-stage': SceneStage
         },
         store,
-        computed: mapState([
-            "personal_profile_status",
-            "open_cases"
-        ]),
+        computed: {
+            ...mapState([
+                "personal_profile_status"
+            ]),
+            // 整個版面共用同一個聊天室，畫面夠寬時固定在右側
+            show_chat: function () {
+                return this.loaded && this.personal_profile_status && (this.wide || this.$route.name === 'chatroom');
+            }
+        },
         data: function () {
             return {
                 loaded: false,
+                wide: false,
                 prompt_msg: null,
                 prompt_type: null
             }
@@ -106,6 +114,14 @@ try {
         },
         mounted: function () {
             store.state.loading = this.$refs.loading;
+
+            const wide = window.matchMedia('(min-width: 1100px)');
+            const update = () => {
+                this.wide = wide.matches;
+            };
+
+            update();
+            wide.addEventListener ? wide.addEventListener('change', update) : wide.addListener(update);
         },
         methods:{
             ...mapActions([
@@ -117,8 +133,6 @@ try {
                     text: "確定登出?",
                     icon: "warning",
                     showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
                     confirmButtonText: '確定',
                     cancelButtonText: '取消',
                     focusCancel: true,
@@ -188,7 +202,7 @@ try {
 
                 function unlock_character_message (new_character_name) {
                     console.log('[獲得新偶像]', new_character_name);
-                    let character = '<div style="color: #DC3545;">' + new_character_name + '</div>';
+                    let character = '<div>' + new_character_name + '</div>';
 
                     return Swal.fire({
                         title: "已解鎖新偶像",

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Events\ChatRoomEvent;
 use App\Events\NewsEvent;
 use App\Events\PromptEvent;
 use App\Models\CaseFile;
@@ -47,7 +48,7 @@ class InvestigationTest extends TestCase
         parent::setUp();
 
         $this->seed([GameCharactersTableSeeder::class, CharactersUpMagTableSeeder::class]);
-        Event::fake([NewsEvent::class, PromptEvent::class]);
+        Event::fake([ChatRoomEvent::class, NewsEvent::class, PromptEvent::class]);
 
         foreach (['victim', 'culprit', 'u1', 'u2', 'u3', 'u4', 'u5', 'u6'] as $i => $name) {
             User::query()->forceCreate(['name' => $name, 'password' => 'x', 'logged_at' => Carbon::now()]);
@@ -141,8 +142,13 @@ class InvestigationTest extends TestCase
         $response = $this->request_as('victim', 'GET', 'cases')->assertOk()->assertJsonCount(6, 'cases.0.suspects');
         $this->assertSame(['id', 'status', 'victim', 'attacks', 'losses', 'clues', 'suspects', 'accused', 'assistant', 'cleared', 'expires_at', 'created_at'],
             array_keys($response->json('cases.0')));
-        $this->assertSame(['text', 'hint'], array_keys($response->json('cases.0.clues.0')));
+        $this->assertSame(['type', 'text', 'hint', 'matches'], array_keys($response->json('cases.0.clues.0')));
         $this->assertStringNotContainsString('culprit', $response->getContent());
+
+        // 符合線索的人都在嫌疑人之中，且數量與案件紀錄一致
+        $matches = $response->json('cases.0.clues.0.matches');
+        $this->assertCount(count(CaseFile::query()->first()->clues[0]['matches']), $matches);
+        $this->assertEmpty(array_diff($matches, array_column($response->json('cases.0.suspects'), 'name')));
 
         // 別人看不到這個案件
         $this->request_as('culprit', 'GET', 'cases')->assertJsonCount(0, 'cases');
@@ -301,6 +307,30 @@ class InvestigationTest extends TestCase
         $this->assertSame(200, GameInfo::query()->find('culprit')->energy);
     }
 
+    public function testMatchesCanBeTurnedOff()
+    {
+        config(['investigation.show_matches' => false]);
+        $this->attack();
+
+        $response = $this->request_as('victim', 'GET', 'cases');
+        $this->assertSame(['type', 'text', 'hint'], array_keys($response->json('cases.0.clues.0')));
+    }
+
+    public function testActiveIdolRankAndChatAvatar()
+    {
+        GameInfo::query()->find('victim')->update(['popularity' => 900000]);
+        GameInfo::query()->find('u1')->update(['popularity' => 800000]);
+
+        $this->request_as('victim', 'GET', 'change-page?page=1&popularity=900000')->assertJson(['first_rank' => 1]);
+        $this->request_as('victim', 'GET', 'change-page?page=1&popularity=800000')
+            ->assertJson(['first_rank' => 2])->assertJsonPath('idol_list.0.nickname', GameInfo::query()->find('u1')->nickname);
+
+        $this->request_as('victim', 'POST', 'create-message', ['message' => '大家好'])->assertOk();
+        $img_file_name = GameInfo::query()->find('victim')->GameCharacter->img_file_name;
+        $this->request_as('victim', 'GET', 'get-chats')->assertJsonPath('chat_messages.0.img_file_name', $img_file_name);
+        Event::assertDispatched(ChatRoomEvent::class, fn ($event) => $event->img_file_name === $img_file_name);
+    }
+
     public function testVictimCannotTellWhichClueIsForgedUntilSolved()
     {
         $this->frame('nick4');
@@ -308,7 +338,7 @@ class InvestigationTest extends TestCase
         $case = CaseFile::query()->first();
 
         $response = $this->request_as('victim', 'GET', 'cases');
-        $this->assertSame([['text', 'hint'], ['text', 'hint']], array_map('array_keys', $response->json('cases.0.clues')));
+        $this->assertSame(array_fill(0, 2, ['type', 'text', 'hint', 'matches']), array_map('array_keys', $response->json('cases.0.clues')));
         $this->assertArrayNotHasKey('framed', $response->json('cases.0'));
 
         // 真兇看得到自己的犯案紀錄

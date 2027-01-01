@@ -1,77 +1,38 @@
 <template>
-    <div class="card" v-on:keyup.enter="login_click">
-        <div class="card-header">
-            Login
-            <LightSwitch />
+    <FormCard title="登入" light_switch v-on:keyup.enter.native="login_click">
+        <div class="field">
+            <label for="username">使用者名稱</label>
+            <input id="username" class="input" placeholder=" " type="text" autocomplete="username" autofocus maxlength="15" :class="disabled_class(username_disabled)"
+                   v-model="username" v-on:input="ban_login"/>
         </div>
-
-        <div class="card-body">
-            <div class="form-group row">
-                <label class="col-md-4 col-form-label text-md-right">使用者名稱</label>
-
-                <div class="col-md-6">
-                    <input type="text" class="form-control" autocomplete="off" autofocus maxlength="15"
-                           :class="disabled_class(username_disabled)" v-on:input="ban_login"
-                           v-model="username"/>
-                </div>
+        <div class="field">
+            <label for="password">密碼</label>
+            <div class="field-row">
+                <input id="password" class="input" placeholder=" " autocomplete="current-password" maxlength="32" :class="disabled_class(password_disabled)" :type="pw_toggle(password_show).type"
+                       v-model="password" v-on:input="ban_login"/>
+                <PasswordToggleButton v-on:pw_toggle_event="password_toggle_button"/>
             </div>
-
-            <div class="form-group row">
-                <label class="col-md-4 col-form-label text-md-right">使用者密碼</label>
-
-                <div class="col-md-6">
-                    <input class="form-control" required autocomplete="off" maxlength="32"
-                           :class="disabled_class(password_disabled)" v-on:input="ban_login"
-                           :type="pw_toggle(password_show).type" v-model="password">
-                </div>
-
-                <PasswordToggleButton
-                    v-on:pw_toggle_event="password_toggle_button"
-                    :id_name="'password_toggle_button'"
-                />
-            </div>
-
-            <div class="form-group row">
-                <label class="col-md-4 col-form-label text-md-right">驗證碼</label>
-
-                <div class="col-md-6" style="display: flex">
-                    <input class="form-control" style="margin-right: 10px;height: 100%;min-width: 100px;" v-on:input="ban_login"
-                           :class="disabled_class(captcha_disabled)" v-model="captcha"/>
-                    <Captcha
-                        ref="captcha"
-                    />
-                </div>
-            </div>
-
-            <div class="form-group row">
-                <div class="col-md-6 offset-md-4">
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" v-model="autologin">
-                        <label class="form-check-label">自動登入</label>
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-group row mb-0">
-                <div class="col-md-8 offset-md-4">
-                    <button type="button" disabled class="btn btn-primary" :class="{ 'btn-loading':logging }"
-                            :disabled="login_disabled" v-on:click="login_click" ref="login">登入
-                    </button>
-                    <button type="button" class="btn btn-dark" v-on:click="to_register">前往註冊</button>
-                    <button type="button" class="btn btn-link" v-on:click="to_forgot_pwd">忘記密碼</button>
-                </div>
-            </div>
-
-
         </div>
-
-        <CardFooter :type="'alert-danger'" />
-    </div>
+        <div class="field">
+            <label for="captcha">驗證碼</label>
+            <div class="field-row">
+                <input id="captcha" class="input" placeholder=" " type="text" autocomplete="off" :class="disabled_class(captcha_disabled)" v-model="captcha" v-on:input="ban_login"/>
+                <Captcha ref="captcha"/>
+            </div>
+        </div>
+        <label class="check"><input type="checkbox" v-model="autologin"/> 自動登入</label>
+        <button type="button" class="button is-block" :class="{'btn-loading': logging}" :disabled="login_disabled"
+                v-on:click="login_click" ref="login">登入
+        </button>
+        <div class="form-links">
+            <button type="button" class="button is-link" v-on:click="to_register">還沒有帳號，前往註冊</button>
+            <button type="button" class="button is-link" v-on:click="to_forgot_pwd">忘記密碼</button>
+        </div>
+    </FormCard>
 </template>
 
 <script>
-import CardFooter from '~/components/CardFooter';
-import LightSwitch from '~/components/LightSwitch';
+import FormCard from "~/components/FormCard";
 import PasswordToggleButton from "~/components/PasswordToggleButton";
 import Captcha from "~/components/Captcha";
 
@@ -94,8 +55,7 @@ export default {
         }
     },
     components: {
-        CardFooter,
-        LightSwitch,
+        FormCard,
         PasswordToggleButton,
         Captcha
     },

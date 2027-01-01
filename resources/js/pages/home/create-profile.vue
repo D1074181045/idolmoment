@@ -1,35 +1,23 @@
 <template>
-    <div class="container" style="color: var(--form-control-color)" v-on:keyup.enter="build">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card" style="background-color: var(--form-control-bg-color)">
-                    <div class="card-header">建立暱稱</div>
-
-                    <div class="card-body">
-                        <div class="row">
-                            <label class="col-md-3 col-form-label text-md-right">暱稱</label>
-                            <div class="col-md-6">
-                                <input type="text" class="form-control" style="width: 100%" autocomplete="off" autofocus
-                                       :class="disabled_class(build_disabled)" v-model="nickname"
-                                       v-on:input="ban_build">
-                                <div style="font-size: 12px;margin: 4px 8px;">最多12字元，且無特殊字元</div>
-                            </div>
-                            <button type="button" disabled class="btn btn-primary" style="width: 60px;height: 1%;"
-                                    :class="{ 'btn-loading':creating }"
-                                    v-on:click="build" :disabled="build_disabled">建立
-                            </button>
-                        </div>
-                    </div>
-
-                    <CardFooter :type="'alert-danger'" />
-                </div>
+    <div class="page-body">
+        <AuthMascots/>
+        <FormCard title="為你的偶像取個名字" v-on:keyup.enter.native="build">
+            <div class="field">
+                <label for="nickname">暱稱</label>
+                <input id="nickname" class="input" placeholder=" " type="text" autocomplete="off" autofocus maxlength="12" :class="disabled_class(build_disabled)"
+                       v-model="nickname" v-on:input="ban_build"/>
+                <small>最多 12 個字，可以用中文、注音、英文和數字</small>
             </div>
-        </div>
+            <button type="button" class="button is-block" :class="{'btn-loading': creating}" :disabled="build_disabled"
+                    v-on:click="build">出道
+            </button>
+        </FormCard>
     </div>
 </template>
 
 <script>
-import CardFooter from "~/components/CardFooter";
+import AuthMascots from "~/components/AuthMascots";
+import FormCard from "~/components/FormCard";
 import {mapGetters, mapState} from "vuex";
 import {nickname_re} from "~/regex";
 
@@ -42,7 +30,8 @@ export default {
         }
     },
     components: {
-        CardFooter
+        AuthMascots,
+        FormCard
     },
     computed: {
         ...mapState([

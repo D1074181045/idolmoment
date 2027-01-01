@@ -1,41 +1,23 @@
 <template>
-    <div class="container" style="color: var(--form-control-color)" v-on:keyup.enter="send">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card" style="background-color: var(--form-control-bg-color)">
-                    <div class="card-header">郵件驗證</div>
-
-                    <div class="card-body">
-                        <div class="form-group row">
-                            <label class="col-md-3 col-form-label text-md-right">郵件地址</label>
-                            <div class="col-md-8" v-if="!$store.state.email_verify">
-                                <input type="text" class="form-control" style="width: 100%" autocomplete="off" autofocus
-                                       v-on:input="check_email" :class="disabled_class(illegal)" v-model="email"/>
-                            </div>
-                            <div class="col-md-8" v-else>
-                                <input type="text" class="form-control" style="width: 100%" autocomplete="off"
-                                        :value="email" disabled/>
-                            </div>
-                        </div>
-                        <template v-if="!$store.state.email_verify">
-                            <button type="button" class="btn btn-primary btn-block" style="margin: 0 0;"
-                                    :class="{ 'btn-loading':sending }"
-                                    :disabled="send_disable" v-on:click="send"
-                                    >{{ send_btn_name }}</button>
-                        </template>
-                        <template v-else>
-                            <button type="button" class="btn btn-primary btn-block" style="margin: 0 0;" disabled>已驗證</button>
-                        </template>
-                    </div>
-                    <CardFooter :type="'alert-danger'" />
-                </div>
+    <div class="page-body">
+        <FormCard title="郵件驗證" v-on:keyup.enter.native="send">
+            <div class="field">
+                <label for="email">郵件地址</label>
+                <input id="email" class="input" placeholder=" " v-if="!$store.state.email_verify" type="text" inputmode="email" autocomplete="email" autofocus
+                       :class="disabled_class(illegal)" v-model="email" v-on:input="check_email"/>
+                <input v-else id="email" class="input" type="text" :value="email" disabled/>
+                <small>驗證後才能使用「忘記密碼」</small>
             </div>
-        </div>
+            <button v-if="!$store.state.email_verify" type="button" class="button is-block" :class="{'btn-loading': sending}"
+                    :disabled="send_disable" v-on:click="send">{{ send_btn_name }}
+            </button>
+            <button v-else type="button" class="button is-block" disabled>已驗證</button>
+        </FormCard>
     </div>
 </template>
 
 <script>
-import CardFooter from "~/components/CardFooter";
+import FormCard from "~/components/FormCard";
 import {mapGetters, mapState} from "vuex";
 import {email_re} from "~/regex";
 
@@ -51,7 +33,7 @@ export default {
         }
     },
     components: {
-        CardFooter
+        FormCard
     },
     computed: {
         ...mapState([

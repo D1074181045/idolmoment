@@ -27,7 +27,8 @@ class ChatRoom extends Model
 
     public function scopeChatInfo($query) {
         $query->join('game_info', 'chat_room.name', '=', 'game_info.name')
-            ->select('id', 'chat_room.name', 'nickname', 'message', 'chat_room.created_at')
+            ->leftJoin('game_characters', 'game_info.use_character', '=', 'game_characters.en_name')
+            ->select('chat_room.id', 'chat_room.name', 'nickname', 'img_file_name', 'message', 'chat_room.created_at')
             ->orderby('chat_room.created_at', 'ASC');
     }
 }

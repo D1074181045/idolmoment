@@ -1,67 +1,34 @@
 <template>
-    <div class="card" v-on:keyup.enter="reset_password">
-        <div class="card-header">
-            重設密碼
-            <LightSwitch />
+    <FormCard title="重設密碼" light_switch v-on:keyup.enter.native="reset_password">
+        <div class="field">
+            <label for="email">電子郵件</label>
+            <input id="email" class="input" placeholder=" " type="text" disabled :value="email"/>
         </div>
-
-        <div class="card-body">
-            <div class="form-group row">
-                <label class="col-md-4 col-form-label text-md-right">電子郵件</label>
-                <div class="col-md-6">
-                    <input type="text" class="form-control" autocomplete="off" required autofocus disabled
-                            :value="email"/>
-                </div>
+        <div class="field">
+            <label for="password">新密碼</label>
+            <div class="field-row">
+                <input id="password" class="input" placeholder=" " autocomplete="new-password" maxlength="32" :class="disabled_class(password_disabled)" :type="pw_toggle(password_show).type"
+                       v-model="password" v-on:input="ban"/>
+                <PasswordToggleButton v-on:pw_toggle_event="password_toggle_button"/>
             </div>
-
-            <div class="form-group row">
-                <label class="col-md-4 col-form-label text-md-right">密碼</label>
-
-                <div class="col-md-6">
-                    <input type="password" class="form-control" autocomplete="off" required maxlength="32"
-                           :class="disabled_class(password_disabled)" v-model="password"
-                           :type="pw_toggle(password_show).type" v-on:input="ban"
-                           />
-                    <div style="font-size: 12px;margin: 4px 8px;">請介於8到32字元之間</div>
-                </div>
-            </div>
-
-            <div class="form-group row">
-                <label class="col-md-4 col-form-label text-md-right">確認密碼</label>
-
-                <div class="col-md-6">
-                    <input type="password" class="form-control" autocomplete="off" required maxlength="32"
-                           :class="disabled_class(password_disabled)" v-model="password_confirmation"
-                           :type="pw_toggle(password_show).type" v-on:input="ban"
-                           />
-                </div>
-
-                <PasswordToggleButton
-                    v-on:pw_toggle_event="password_toggle_button"
-                    :id_name="'password_toggle_button'"
-                />
-            </div>
-
-            <div class="form-group row mb-0">
-                <div class="col-md-8 offset-md-4">
-                    <button type="button" disabled class="btn btn-primary"
-                            :class="{ 'btn-loading':sending }"
-                            v-on:click="reset_password" :disabled="send_reset_pwd_disabled"
-                            >重設密碼
-                    </button>
-                    <button type="button" class="btn btn-dark"
-                            v-on:click="back">返回</button>
-                </div>
-            </div>
+            <small>8 到 32 個字元</small>
         </div>
-
-        <CardFooter :type="'alert-danger'" />
-    </div>
+        <div class="field">
+            <label for="password_confirmation">再輸入一次新密碼</label>
+            <input id="password_confirmation" class="input" placeholder=" " autocomplete="new-password" maxlength="32" :class="disabled_class(password_disabled)" :type="pw_toggle(password_show).type"
+                       v-model="password_confirmation" v-on:input="ban"/>
+        </div>
+        <button type="button" class="button is-block" :class="{'btn-loading': sending}" :disabled="send_reset_pwd_disabled"
+                v-on:click="reset_password">重設密碼
+        </button>
+        <div class="form-links">
+            <button type="button" class="button is-link" v-on:click="back">返回登入</button>
+        </div>
+    </FormCard>
 </template>
 
 <script>
-import CardFooter from "~/components/CardFooter";
-import LightSwitch from "~/components/LightSwitch";
+import FormCard from "~/components/FormCard";
 import PasswordToggleButton from "~/components/PasswordToggleButton";
 
 import {mapGetters, mapState} from "vuex";
@@ -80,8 +47,7 @@ export default {
         }
     },
     components: {
-        CardFooter,
-        LightSwitch,
+        FormCard,
         PasswordToggleButton
     },
     computed: {

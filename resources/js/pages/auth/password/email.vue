@@ -1,38 +1,21 @@
 <template>
-    <div class="card" v-on:keyup.enter="send_reset_password">
-        <div class="card-header">
-            忘記密碼
-            <LightSwitch />
+    <FormCard title="忘記密碼" light_switch :success="alert_status" v-on:keyup.enter.native="send_reset_password">
+        <div class="field">
+            <label for="email">註冊時驗證過的電子郵件</label>
+            <input id="email" class="input" placeholder=" " type="text" inputmode="email" autocomplete="email" autofocus :class="disabled_class(illegal)"
+                   v-model="email" v-on:input="check_email"/>
         </div>
-
-        <div class="card-body">
-            <div class="form-group row">
-                <label class="col-md-4 col-form-label text-md-right">電子郵件</label>
-                <div class="col-md-6">
-                    <input type="text" class="form-control" autocomplete="off" autofocus
-                           v-model="email" :class="disabled_class(illegal)"
-                           v-on:input="check_email"/>
-                </div>
-            </div>
-            <div class="form-group row">
-                <div class="col-md-6 offset-md-4">
-                    <button type="button" class="btn btn-primary" style="margin: 0 0;"
-                            :class="{ 'btn-loading':sending }"
-                            v-on:click="send_reset_password" :disabled="send_disable"
-                            >{{ send_btn_name }}
-                    </button>
-                    <button type="button" class="btn btn-dark"
-                            v-on:click="back">返回</button>
-                </div>
-            </div>
+        <button type="button" class="button is-block" :class="{'btn-loading': sending}" :disabled="send_disable"
+                v-on:click="send_reset_password">{{ send_btn_name }}
+        </button>
+        <div class="form-links">
+            <button type="button" class="button is-link" v-on:click="back">返回登入</button>
         </div>
-        <CardFooter :type="alert_type(alert_status)" />
-    </div>
+    </FormCard>
 </template>
 
 <script>
-import CardFooter from '~/components/CardFooter';
-import LightSwitch from '~/components/LightSwitch';
+import FormCard from "~/components/FormCard";
 import {email_re} from "~/regex";
 
 import {mapGetters, mapMutations, mapState} from "vuex";
@@ -50,8 +33,7 @@ export default {
         }
     },
     components: {
-        CardFooter,
-        LightSwitch
+        FormCard
     },
     computed: {
         ...mapState([
@@ -65,9 +47,6 @@ export default {
         ...mapMutations([
             'show_error'
         ]),
-        alert_type: function (status) {
-            return status ? 'alert-success' : 'alert-danger'
-        },
         check_email:function() {
             this.illegal = !email_re.test(this.email) || this.email.length > 255;
 

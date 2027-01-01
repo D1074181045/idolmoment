@@ -79,7 +79,7 @@ class CaseController extends Controller
             'attacks' => $case->attacks,
             'losses' => $case->losses,
             // 破案後才公布哪條線索是假的
-            'clues' => $this->clues($case, $case->status === 'solved'),
+            'clues' => $this->clues($case, $case->status === 'solved', $people),
             'suspects' => collect($case->suspects)->map(fn ($name) => $people->get($name))->filter()->values(),
             'accused' => $case->accused ? optional($people->get($case->accused))->name : null,
             'assistant' => $case->assistant ? optional($people->get($case->assistant))->nickname : null,
@@ -121,18 +121,24 @@ class CaseController extends Controller
     }
 
     /**
-     * 線索中的 matches 與 fake 是內部資料，只有確定可以公開時才提供 fake
+     * fake 只有確定可以公開時才提供；matches 由線索說明就能推得，不會透露真兇
      *
      * @param CaseFile $case
-     * @param bool $reveal
+     * @param bool $reveal 是否公布假線索
+     * @param Collection|null $people 提供時一併列出符合線索的嫌疑人
      * @return array
      */
-    private function clues(CaseFile $case, bool $reveal)
+    private function clues(CaseFile $case, bool $reveal, ?Collection $people = null)
     {
+        $show_matches = $people && config('investigation.show_matches');
+
         return array_map(fn ($clue) => [
+            'type' => $clue['type'],
             'text' => $clue['text'],
             'hint' => $clue['hint'],
-        ] + ($reveal ? ['fake' => !empty($clue['fake'])] : []), $case->clues);
+        ] + ($show_matches ? [
+            'matches' => collect($clue['matches'])->map(fn ($name) => optional($people->get($name))->name)->filter()->values()
+        ] : []) + ($reveal ? ['fake' => !empty($clue['fake'])] : []), $case->clues);
     }
 
     /**

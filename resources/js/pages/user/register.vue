@@ -1,80 +1,45 @@
 <template>
-    <div class="card" v-on:keyup.enter="register_click">
-        <div class="card-header">
-            Register
-            <LightSwitch />
+    <FormCard title="註冊" light_switch v-on:keyup.enter.native="register_click">
+        <div class="field">
+            <label for="username">使用者名稱</label>
+            <input id="username" class="input" placeholder=" " type="text" autocomplete="username" autofocus maxlength="15" :class="disabled_class(username_disabled)"
+                   v-model="username" v-on:input="ban_register"/>
+            <small>5 到 15 個字元</small>
         </div>
-
-        <div class="card-body">
-            <div class="form-group row">
-                <label class="col-md-4 col-form-label text-md-right">使用者名稱</label>
-
-                <div class="col-md-6">
-                    <input type="text" class="form-control" autocomplete="off" required autofocus maxlength="15"
-                           :class="disabled_class(username_disabled)" v-on:input="ban_register"
-                           v-model="username"/>
-                    <div style="font-size: 12px;margin: 4px 8px;">請介於5到15字元之間</div>
-                </div>
+        <div class="field">
+            <label for="password">密碼</label>
+            <div class="field-row">
+                <input id="password" class="input" placeholder=" " autocomplete="new-password" maxlength="32" :class="disabled_class(password_disabled)" :type="pw_toggle(password_show).type"
+                       v-model="password" v-on:input="ban_register"/>
+                <PasswordToggleButton v-on:pw_toggle_event="password_toggle_button"/>
             </div>
-
-            <div class="form-group row">
-                <label class="col-md-4 col-form-label text-md-right">密碼</label>
-
-                <div class="col-md-6">
-                    <input type="password" class="form-control" autocomplete="off" required maxlength="32"
-                           :class="disabled_class(password_disabled)" v-on:input="ban_register"
-                           :type="pw_toggle(password_show).type" v-model="password"/>
-                    <div style="font-size: 12px;margin: 4px 8px;">請介於8到32字元之間</div>
-                </div>
-            </div>
-
-            <div class="form-group row">
-                <label class="col-md-4 col-form-label text-md-right">確認密碼</label>
-
-                <div class="col-md-6">
-                    <input type="password" class="form-control" autocomplete="off" required maxlength="32"
-                           :class="disabled_class(password_disabled)" v-on:input="ban_register"
-                           :type="pw_toggle(password_show).type" v-model="password_confirmation"/>
-                </div>
-
-                <PasswordToggleButton
-                    v-on:pw_toggle_event="password_toggle_button"
-                    :id_name="'password_toggle_button'"
-                />
-            </div>
-
-            <div class="form-group row">
-                <label class="col-md-4 col-form-label text-md-right">驗證碼</label>
-
-                <div class="col-md-6" style="display: flex">
-                    <input class="form-control" style="margin-right: 10px;height: 100%;min-width: 100px;" v-on:input="ban_register"
-                           :class="disabled_class(captcha_disabled)" v-model="captcha"/>
-                    <Captcha
-                        ref="captcha"
-                    />
-                </div>
-            </div>
-
-            <div class="form-group row mb-0">
-                <div class="col-md-8 offset-md-4">
-                    <button id="register" name="register" type="button" disabled class="btn btn-primary"
-                            :class="{ 'btn-loading':registering }"
-                            :disabled="register_disabled" v-on:click="register_click" ref="register">註冊
-                    </button>
-                    <button type="button" class="btn btn-dark" v-on:click="back">返回</button>
-                </div>
+            <small>8 到 32 個字元</small>
+        </div>
+        <div class="field">
+            <label for="password_confirmation">再輸入一次密碼</label>
+            <input id="password_confirmation" class="input" placeholder=" " autocomplete="new-password" maxlength="32" :class="disabled_class(password_disabled)" :type="pw_toggle(password_show).type"
+                       v-model="password_confirmation" v-on:input="ban_register"/>
+        </div>
+        <div class="field">
+            <label for="captcha">驗證碼</label>
+            <div class="field-row">
+                <input id="captcha" class="input" placeholder=" " type="text" autocomplete="off" :class="disabled_class(captcha_disabled)" v-model="captcha" v-on:input="ban_register"/>
+                <Captcha ref="captcha"/>
             </div>
         </div>
-
-        <CardFooter :type="'alert-danger'" />
-    </div>
+        <button id="register" type="button" class="button is-block" :class="{'btn-loading': registering}" :disabled="register_disabled"
+                v-on:click="register_click" ref="register">註冊
+        </button>
+        <div class="form-links">
+            <button type="button" class="button is-link" v-on:click="back">已經有帳號，返回登入</button>
+        </div>
+    </FormCard>
 </template>
 
 <script>
-import CardFooter from "~/components/CardFooter";
-import LightSwitch from "~/components/LightSwitch";
+import FormCard from "~/components/FormCard";
 import PasswordToggleButton from "~/components/PasswordToggleButton";
-import Captcha from "../../components/Captcha";
+import Captcha from "~/components/Captcha";
 
 import {mapGetters, mapState} from "vuex";
 
@@ -94,8 +59,7 @@ export default {
         }
     },
     components: {
-        CardFooter,
-        LightSwitch,
+        FormCard,
         PasswordToggleButton,
         Captcha
     },

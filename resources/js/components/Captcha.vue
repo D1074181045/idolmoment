@@ -1,7 +1,7 @@
 <template>
-    <div style="user-select: none;">
+    <div style="flex: none;user-select: none;">
         <div v-if="!captcha_loaded" class="btn-loading captcha-loading captcha-size"></div>
-        <img class="captcha-size" style="border-radius: 0.25rem;cursor: pointer;" :src="captcha_src" v-on:click="captcha_reset"
+        <img class="captcha-size" :src="captcha_src" v-on:click="captcha_reset" alt="驗證碼，點一下換一張" title="點一下換一張"
              v-on:load="captcha_loaded_event" v-show="captcha_loaded"
         />
     </div>
@@ -31,11 +31,13 @@ export default {
 <style>
     .captcha-size {
         width: 130px;
-        height: 39px;
+        height: 46px;
+        border-radius: 12px;
+        cursor: pointer;
     }
 
     .captcha-loading {
-        border: 1px #000000 solid;
-        border-radius: 0.25rem;
+        box-sizing: border-box;
+        border: 2px solid var(--line);
     }
 </style>

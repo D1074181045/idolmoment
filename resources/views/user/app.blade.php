@@ -4,21 +4,17 @@
     @include('global.head')
     @include('user.layouts.style')
 </head>
-<body>
-<div id="app">
-    @include('user.layouts.header')
+<body class="dark">
+@include('global.theme')
+<div id="app" class="auth">
     <loading ref="loading"></loading>
-    <div class="py-4">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-md-8">
-                    <router-view></router-view>
-                </div>
-            </div>
-        </div>
-    </div>
+    <stage-hero class="auth-stage">
+        <a class="auth-brand" href="{{ url('/') }}">偶像時刻</a>
+        <auth-mascots></auth-mascots>
+        <router-view></router-view>
+        @include('footer')
+    </stage-hero>
 </div>
-@include('footer')
 @include('user.layouts.script')
 </body>
 </html>
