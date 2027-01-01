@@ -203,7 +203,7 @@ npm run prod  # 正式模式（terser 啟用 drop_console: true，會移除 cons
 
 ### `.github/workflows/ci.yaml`（CI / CD）
 
-- **`verify`**：PHP `8.3` 語法檢查、`composer validate`、`php artisan route:list`、PHPUnit `Unit` 測試、`docker compose config -q`，並以 `node:8.17.0` 容器執行 `npm run prod`。
+- **`verify`**：PHP `8.3` 語法檢查、`composer validate`、`php artisan route:list`、PHPUnit 測試、`docker compose config -q`，並以 `node:8.17.0` 容器執行 `npm run prod`。
 - **`build-and-push` + `merge-manifest`**（`master` push）：以原生 runner 平行建置 `linux/amd64`（`ubuntu-latest`）與 `linux/arm64`（`ubuntu-24.04-arm`），合併為 multi-arch manifest 後推送至 GHCR（`:latest` 與 `:sha-<7碼>`）。
 
 ### `.github/workflows/security.yml`（Security Scan / Trivy）
