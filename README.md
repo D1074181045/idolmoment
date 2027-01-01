@@ -102,6 +102,16 @@ docker compose exec app php artisan migrate --seed
 
 > `APP_ENV=production` 時只會匯入角色資料。其他環境還會建立測試帳號 `test1`～`test100`（密碼皆為 `password`），請勿對外開放。
 
+### 4) 取得管理員密碼
+
+管理員帳號 `administrator` 會在 `migrate` 時自動建立。執行以下指令產生隨機密碼，只會顯示一次；忘記密碼時再執行一次即可重設：
+
+```bash
+docker compose exec app php artisan admin:password
+```
+
+登入後，從帳號選單的「管理員頁面」進入後台，不必先創建偶像。
+
 啟動後可於瀏覽器開啟：`http://localhost:10800`（主機 `10800` → 容器內 `8080`）。
 
 ### 服務與共用映像

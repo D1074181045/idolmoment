@@ -24,13 +24,13 @@ class DatabaseSeederTest extends TestCase
         $this->run_seeder();
 
         $this->assertGreaterThan(0, GameCharacter::query()->count());
-        $this->assertSame(0, User::query()->count());
+        $this->assertSame(['administrator'], User::query()->pluck('name')->all());
     }
 
     public function testOtherEnvironmentsHaveTestAccounts()
     {
         $this->run_seeder();
 
-        $this->assertSame(100, User::query()->count());
+        $this->assertSame(100, User::query()->where('name', 'like', 'test%')->count());
     }
 }
