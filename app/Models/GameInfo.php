@@ -208,7 +208,8 @@ class GameInfo extends Model
         $this->update([
             'use_character' => $game_character->en_name,
             'popularity' => ceil($this['popularity'] / 10),
-            'reputation' => ceil($this['reputation'] / 2),
+            // 與其他操作一致，名聲不會剛好是 0（-1 減半後會變成 0）
+            'reputation' => ceil($this['reputation'] / 2) ?: 1,
             'max_vitality' => $game_character->vitality,
             'current_vitality' => $game_character->vitality,
             'energy' => $game_character->energy,

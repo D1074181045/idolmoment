@@ -17,31 +17,12 @@ use Database\Seeders\GameCharactersTableSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
+use Tests\UsesMemoryDatabase;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
 class InvestigationTest extends TestCase
 {
-    use RefreshDatabase;
-
-    public function createApplication()
-    {
-        $app = parent::createApplication();
-
-        // RefreshDatabase 會清空資料庫，因此固定使用獨立的記憶體連線。
-        // 不能直接改寫既有連線的設定：連線可能在啟動時就已建立，仍會連到 .env 指定的資料庫
-        $app['config']->set('database.connections.testing_memory', [
-            'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => true
-        ]);
-        $app['config']->set('database.default', 'testing_memory');
-
-        if ($app['db']->connection()->getDatabaseName() !== ':memory:') {
-            throw new \RuntimeException('測試必須使用記憶體資料庫');
-        }
-
-        $app['config']->set('jwt.secret', str_repeat('s', 64));
-
-        return $app;
-    }
+    use RefreshDatabase, UsesMemoryDatabase;
 
     protected function setUp(): void
     {

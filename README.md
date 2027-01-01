@@ -100,6 +100,8 @@ docker compose up -d --build
 docker compose exec app php artisan migrate --seed
 ```
 
+> `APP_ENV=production` 時只會匯入角色資料。其他環境還會建立測試帳號 `test1`～`test100`（密碼皆為 `password`），請勿對外開放。
+
 啟動後可於瀏覽器開啟：`http://localhost:10800`（主機 `10800` → 容器內 `8080`）。
 
 ### 服務與共用映像
@@ -139,6 +141,9 @@ docker compose exec app php artisan migrate --seed
 # 拉取最新 GHCR 多架構映像並更新應用服務
 docker compose pull app worker reverb
 docker compose up -d --no-build app worker reverb
+
+# 更新後套用新的資料表異動（沒有異動時不會有影響）
+docker compose exec app php artisan migrate
 
 # 檢視特定服務日誌
 docker compose logs -f app reverb worker
