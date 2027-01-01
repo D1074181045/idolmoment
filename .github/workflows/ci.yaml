@@ -57,9 +57,8 @@ jobs:
           php artisan --version
           php artisan route:list
 
-      - name: Unit tests
-        # tests/Feature/ExampleTest.php 對未登入的 / 預期 200，但 UserAuth middleware 會重導向 302，先執行 Unit testsuite
-        run: ./vendor/bin/phpunit --testsuite Unit
+      - name: Tests
+        run: ./vendor/bin/phpunit
 
       - name: Validate Docker Compose config
         run: docker compose config -q

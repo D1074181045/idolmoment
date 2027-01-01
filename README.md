@@ -100,6 +100,18 @@ docker compose up -d --build
 docker compose exec app php artisan migrate --seed
 ```
 
+> `APP_ENV=production` 時只會匯入角色資料。其他環境還會建立測試帳號 `test1`～`test100`（密碼皆為 `password`），請勿對外開放。
+
+### 4) 取得管理員密碼
+
+管理員帳號 `administrator` 會在 `migrate` 時自動建立。執行以下指令產生隨機密碼，只會顯示一次；忘記密碼時再執行一次即可重設：
+
+```bash
+docker compose exec app php artisan admin:password
+```
+
+登入後，從帳號選單的「管理員頁面」進入後台，不必先創建偶像。
+
 啟動後可於瀏覽器開啟：`http://localhost:10800`（主機 `10800` → 容器內 `8080`）。
 
 ### 服務與共用映像
@@ -139,6 +151,9 @@ docker compose exec app php artisan migrate --seed
 # 拉取最新 GHCR 多架構映像並更新應用服務
 docker compose pull app worker reverb
 docker compose up -d --no-build app worker reverb
+
+# 更新後套用新的資料表異動（沒有異動時不會有影響）
+docker compose exec app php artisan migrate
 
 # 檢視特定服務日誌
 docker compose logs -f app reverb worker
@@ -188,7 +203,7 @@ npm run prod  # 正式模式（terser 啟用 drop_console: true，會移除 cons
 
 ### `.github/workflows/ci.yaml`（CI / CD）
 
-- **`verify`**：PHP `8.3` 語法檢查、`composer validate`、`php artisan route:list`、PHPUnit `Unit` 測試、`docker compose config -q`，並以 `node:8.17.0` 容器執行 `npm run prod`。
+- **`verify`**：PHP `8.3` 語法檢查、`composer validate`、`php artisan route:list`、PHPUnit 測試、`docker compose config -q`，並以 `node:8.17.0` 容器執行 `npm run prod`。
 - **`build-and-push` + `merge-manifest`**（`master` push）：以原生 runner 平行建置 `linux/amd64`（`ubuntu-latest`）與 `linux/arm64`（`ubuntu-24.04-arm`），合併為 multi-arch manifest 後推送至 GHCR（`:latest` 與 `:sha-<7碼>`）。
 
 ### `.github/workflows/security.yml`（Security Scan / Trivy）

@@ -333,7 +333,7 @@ class HomeController extends Controller
     {
         try {
             $this->validate($request, [
-                'signature' => ['nullable', 'regex:/^[\x{4e00}-\x{9fa5}a-zA-Z0-9 ]+$/u', 'string', 'max:30']
+                'signature' => ['nullable', 'regex:/^[\x{3100}-\x{312f}\x{4e00}-\x{9fa5}a-zA-Z0-9 ]+$/u', 'string', 'max:30']
             ]);
 
             $self_game_info = $request->user()->GameInfo;
@@ -765,7 +765,7 @@ class HomeController extends Controller
     {
         try {
             $this->validate($request, [
-                'teetee' => ['nullable', 'regex:/^[\x{4e00}-\x{9fa5}a-zA-Z0-9]+$/u', 'string', 'max:12']
+                'teetee' => ['nullable', 'regex:/^[\x{3100}-\x{312f}\x{4e00}-\x{9fa5}a-zA-Z0-9]+$/u', 'string', 'max:12']
             ]);
 
             $self_game_info = $request->user()->GameInfo;
