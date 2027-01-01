@@ -23,6 +23,7 @@ try {
 <div id="app">
     @include('home.layouts.header')
     <loading ref="loading"></loading>
+    <scene-stage></scene-stage>
     <div class="col-md-6 center" v-if="this.loaded">
         <keep-alive>
             <router-view v-if="$route.meta.KeepAlive" :key="$route.path"></router-view>

@@ -7,6 +7,9 @@ import router from "~/router/home";
 
 import LightSwitch from "~/components/LightSwitch";
 import Loading from '~/components/Loading';
+import SceneStage from '~/components/scene/SceneStage';
+
+import {ability_changes, scenes} from '~/scenes';
 
 class vue_global {
     static variables() {
@@ -76,7 +79,8 @@ try {
         el: '#app',
         components: {
             lightswitch: LightSwitch,
-            loading: Loading
+            loading: Loading,
+            'scene-stage': SceneStage
         },
         store,
         computed: mapState([
@@ -169,7 +173,12 @@ try {
 
                 Echo.private(`unlock-character-channel-${store.state.channel}`)
                     .listen('.unlock-character-event', ({character}) => {
-                        unlock_character_message(character);
+                        // 推播可能比觸發解鎖的請求更早回來，稍等讓該操作的動畫先排入
+                        setTimeout(() => {
+                            store.dispatch('play_scene', {name: 'unlock'}).then(() => {
+                                unlock_character_message(character);
+                            });
+                        }, 600);
                     });
                 Echo.private(`danger-channel-${store.state.channel}`)
                     .listen('.danger-event', (data) => {
@@ -196,8 +205,20 @@ try {
                         this.prompt_type = data.type;
                         this.prompt_msg = data.message;
 
+                        const before = {...store.state.profile};
+                        const scene_name = `received-${data.action}`;
+
                         this.load_my_profile().then(() => {
                             store.state.prompt_count++;
+
+                            if (scenes[scene_name]) {
+                                store.dispatch('play_scene', {
+                                    name: scene_name,
+                                    changes: ability_changes(before, store.state.profile)
+                                });
+                                if (store.state.profile.graduate && !before.graduate)
+                                    store.dispatch('play_scene', {name: 'received-graduate'});
+                            }
                         });
 
                         this.clear_prompt_msg = setTimeout(() => {

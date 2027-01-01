@@ -18,6 +18,8 @@ function String2DateTime(String) {
     );
 }
 
+let scene_id = 0;
+
 const store = new Vuex.Store({
     state: {
         error: {'status': 0, 'message': null},
@@ -39,9 +41,17 @@ const store = new Vuex.Store({
         personal_profile_status: false,
         api_prefix: '/api',
         prompt_count: 0,
+        scene_queue: [],
         loading: null
     },
     mutations: {
+        add_scene: function (state, scene) {
+            state.scene_queue.push(scene);
+        },
+        finish_scene: function (state) {
+            const scene = state.scene_queue.shift();
+            if (scene) scene.resolve();
+        },
         error_clear: function (state) {
             state.error.status = 0;
             state.error.message = null;
@@ -93,6 +103,19 @@ const store = new Vuex.Store({
         between: () => (int, from, to) => int >= from && int <= to
     },
     actions: {
+        /**
+         * 播放小劇場，播完（或被略過）後 resolve
+         *
+         * 分頁在背景或已排太多場時直接略過，避免回來後連續播放
+         */
+        play_scene: function ({commit, state}, {name, changes = []}) {
+            if (document.hidden || state.scene_queue.length >= 3)
+                return Promise.resolve();
+
+            return new Promise(function (resolve) {
+                commit('add_scene', {id: ++scene_id, name, changes, resolve});
+            });
+        },
         load_my_profile: function ({commit, state}) {
             const url = `${state.api_prefix}/my-profile`;
 

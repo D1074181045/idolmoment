@@ -125,7 +125,7 @@
                 <button type="button" class="btn btn-bottom btn-info"
                         v-for="activity in activity_list" v-on:click="do_activity(activity.en)"
                         :disabled="activity_ban.status"
-                >{{ activity.tc }}
+                ><scene-icon :name="activity.en"/>{{ activity.tc }}
                 </button>
             </div>
             <h3 style="padding-top: 15px;border-top: 1px solid var(--border-color);">
@@ -135,8 +135,8 @@
             <div class="tb-gap" style="margin-left: -10px;">
                 <button type="button" class="btn btn-bottom btn-info"
                         v-for="cooperation in cooperation_list" v-on:click="do_cooperation(cooperation.en)"
-                        :disabled="cooperation_ban.status || !teetee_info.teetee_status || teetee_info.teetee_graduate"
-                >{{ cooperation.tc }}
+                        :disabled="cooperation_ban.status || !teetee_info.teetee_status || !!teetee_info.teetee_graduate"
+                ><scene-icon :name="cooperation.en"/>{{ cooperation.tc }}
                 </button>
             </div>
         </div>
@@ -144,7 +144,7 @@
             <h3>已畢業，無法進行任何活動</h3>
             <div class="tb-gap" style="margin-left: -10px;">
                 <button type="button" class="btn btn-bottom btn-info"
-                        v-for="activity in activity_list" disabled>{{ activity.tc }}
+                        v-for="activity in activity_list" disabled><scene-icon :name="activity.en"/>{{ activity.tc }}
                 </button>
             </div>
         </div>
@@ -157,13 +157,15 @@ import {mapState, mapGetters, mapActions} from "vuex";
 import Avatar from "~/components/Avatar";
 import Like from "~/components/Like";
 import AbilityPrevOrNext from "~/components/AbilityPrevOrNext";
+import SceneIcon from "~/components/scene/SceneIcon";
 import {signature_re, teetee_re} from "~/regex";
+import {ability_changes} from "~/scenes";
 
 export default {
     data: function () {
         return {
             activity_list: [
-                {en: 'adult-live', tc: '成人直播'},
+                {en: 'roast-live', tc: '毒舌直播'},
                 {en: 'live', tc: '直播'},
                 {en: 'do-good-things', tc: '做善事'},
                 {en: 'go-to-sleep', tc: '睡覺'},
@@ -185,7 +187,8 @@ export default {
         msg,
         Avatar,
         Like,
-        AbilityPrevOrNext
+        AbilityPrevOrNext,
+        SceneIcon
     },
     computed: {
         ...mapState([
@@ -232,7 +235,8 @@ export default {
     methods: {
         ...mapActions([
             'load_my_profile',
-            'cool_down_rec'
+            'cool_down_rec',
+            'play_scene'
         ]),
         init_ability: function (type) {
             [
@@ -264,6 +268,9 @@ export default {
                     this.teetee_info.teetee_status = res.teetee_status;
                     this.teetee_info.teetee_name = res.teetee_name;
                     this.teetee_info.teetee_graduate = res.teetee_graduate;
+
+                    if (this.teetee)
+                        this.play_scene({name: res.teetee_status ? 'teetee' : 'teetee-waiting'});
                 }
             }).finally(() => {
                 this.teetee_updating = false;
@@ -280,6 +287,7 @@ export default {
             }).then((res) => {
                 if (res.status) {
                     this.profile.signature = this.signature;
+                    this.play_scene({name: 'signature'});
                     this.cool_down_rec({name: 'signature', time: res.signature_time}).then(this.ban_signature);
                 }
             }).catch(() => {
@@ -299,6 +307,7 @@ export default {
             }).then((res) => {
                 if (res.status) {
                     this.cool_down_rec({name: 'activity', time: res.activity_time});
+                    this.play_scene({name: activity_type, changes: ability_changes(this.profile, res.ability)});
 
                     Object.keys(res.ability).forEach((key) => {
                         this.prev_ability[key] = this.profile[key];
@@ -324,6 +333,7 @@ export default {
             }).then((res) => {
                 if (res.status) {
                     this.cool_down_rec({name: 'cooperation', time: res.cooperation_time});
+                    this.play_scene({name: cooperation_type, changes: ability_changes(this.profile, res.ability)});
 
                     Object.keys(res.ability).forEach((key) => {
                         this.prev_ability[key] = this.profile[key];
@@ -349,5 +359,7 @@ input[type="text"] {
 button.btn.btn-bottom {
     margin-bottom: 12px;
     margin-right: 3px;
+    padding-left: 4px;
+    padding-right: 4px;
 }
 </style>

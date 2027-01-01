@@ -185,7 +185,7 @@ class HomeController extends Controller
                 }
 
                 $information = $operating->send_blade();
-                event(new PromptEvent($this->opposite_channel, 'danger', '你收到刀片了'));
+                $prompt = ['danger', '你收到刀片了'];
                 break;
             case 'defame':
                 if ($self_teetee_name === $opposite_name_encrypt) {
@@ -196,15 +196,15 @@ class HomeController extends Controller
                 }
 
                 $information = $operating->defame();
-                event(new PromptEvent($this->opposite_channel, 'danger', '你被抹黑了'));
+                $prompt = ['danger', '你被抹黑了'];
                 break;
             case 'endorse':
                 $information = $operating->endorse();
-                event(new PromptEvent($this->opposite_channel, 'success', "你受到偶像 $self_game_info->nickname 的讚賞了"));
+                $prompt = ['success', "你受到偶像 $self_game_info->nickname 的讚賞了"];
                 break;
             case 'donate':
                 $information = $operating->donate();
-                event(new PromptEvent($this->opposite_channel, 'success', "你收到偶像 $self_game_info->nickname 的斗內了"));
+                $prompt = ['success', "你收到偶像 $self_game_info->nickname 的斗內了"];
                 break;
             default:
                 return response()->json([
@@ -221,6 +221,9 @@ class HomeController extends Controller
         $this->ability_upgrade_unlock_character($opposite_game_info, 'opposite');
 
         unset($operating);
+
+        // 存檔後才通知對方，避免對方重新載入時拿到舊資料
+        event(new PromptEvent($this->opposite_channel, $prompt[0], $prompt[1], $operating_type));
 
         return response()->json([
             'status' => 1,
@@ -383,8 +386,8 @@ class HomeController extends Controller
         $activity_type = $request->post('activity_type');
 
         switch ($activity_type) {
-            case 'adult-live':
-                $activity->adult_live();
+            case 'roast-live':
+                $activity->roast_live();
 
                 $this->DrawCharacter(['Watson Amelia', 'Houshou Marine'], 20);
                 break;

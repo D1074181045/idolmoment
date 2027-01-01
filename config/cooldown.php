@@ -3,7 +3,7 @@
 return [
     'signature' => 60,
     'activity' => [
-        'adult-live' => 60,
+        'roast-live' => 60,
         'live' => 45,
         'do-good-things' => 45,
         'go-to-sleep' => 120,

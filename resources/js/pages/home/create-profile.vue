@@ -67,7 +67,9 @@ export default {
                 nickname: this.nickname,
             }).then((res) => {
                 if (res.status) {
-                    document.location.href = '/';
+                    this.$store.dispatch('play_scene', {name: 'debut'}).then(() => {
+                        document.location.href = '/';
+                    });
                 }
             }).catch(() => {
                 this.build_disabled = this.creating = false;

@@ -21,10 +21,10 @@ class Activity
     }
 
     /**
-     * 成人直播
+     * 毒舌直播
      *
      */
-    public function adult_live() {
+    public function roast_live() {
         /*
          * 能力係數加權
          * ------------------------------------------------------------------

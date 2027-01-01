@@ -27,9 +27,16 @@
         <msg v-if="chat_ban.time" style="margin-bottom: 10px;">剩餘時間：{{ chat_ban.time }}</msg>
         <div class="setting">
             <input type="text" class="form-control" v-model="message"/>
-            <button type="button" class="btn btn-primary" style="width: 15%;" v-on:click="create_message"
-                    :disabled="chat_ban.status">送出
-            </button>
+            <div class="send-box">
+                <button type="button" class="btn btn-primary" v-on:click="create_message"
+                        :disabled="chat_ban.status">送出
+                </button>
+                <svg v-if="sending" class="paper-plane" viewBox="0 0 24 24" aria-hidden="true"
+                     v-on:animationend="sending = false">
+                    <path d="M1 11 23 1 15 22 10 14z" fill="#ffd75e"/>
+                    <path d="M10 14 23 1 12 17.5z" fill="#f2ad35"/>
+                </svg>
+            </div>
         </div>
     </div>
 </template>
@@ -46,6 +53,7 @@ export default {
         return {
             message: "",
             live: false,
+            sending: false,
             chat_messages: [],
         }
     },
@@ -178,6 +186,7 @@ export default {
             }).then((res) => {
                 if (res.status) {
                     this.cool_down_rec({name: 'chat', time: res.chat_time});
+                    this.sending = true;
                 }
             }).catch(() => {
                 this.load_my_profile().then(() => {
@@ -228,6 +237,38 @@ table {
             width: calc(100%);
         }
     }
+}
+
+.send-box {
+    position: relative;
+    flex: none;
+}
+
+.paper-plane {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    pointer-events: none;
+    animation: paper-plane .9s ease-in both;
+}
+
+@keyframes paper-plane {
+    from { transform: translate(-50%, 0) scale(.4); opacity: 0; }
+    25% { transform: translate(-50%, -6px) scale(1.1); opacity: 1; }
+    to { transform: translate(-260px, -170px) rotate(-60deg) scale(.7); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .paper-plane {
+        animation-name: paper-plane-fade;
+    }
+}
+
+@keyframes paper-plane-fade {
+    from { transform: translate(-50%, -34px); opacity: 1; }
+    to { transform: translate(-50%, -34px); opacity: 0; }
 }
 
 @mixin live {

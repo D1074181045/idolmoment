@@ -57,7 +57,7 @@
 </template>
 
 <script>
-import { mapState } from "vuex";
+import { mapActions, mapState } from "vuex";
 import Avatar from "~/components/Avatar";
 
 export default {
@@ -89,6 +89,9 @@ export default {
         });
     },
     methods: {
+        ...mapActions([
+            'play_scene'
+        ]),
         onElementObserved: function (entries, observer) {
             entries.forEach((entry) => {
                 if (!entry.isIntersecting) {
@@ -149,6 +152,7 @@ export default {
                 character_name: this.selected_character,
             }).then((res) => {
                 if (res.status) {
+                    this.play_scene({name: 'rebirth'});
                     this.$router.push({name: 'index'})
                 }
             }).catch(() => {

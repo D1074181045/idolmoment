@@ -181,10 +181,10 @@
             <h3 v-else>操作</h3>
             <div v-if="opposite_profile.graduate || self_profile.graduate">
                 <div class="tb-gap" style="margin-left: -10px;">
-                    <button type="button" class="btn btn-bottom btn-danger" disabled>寄刀片 👎</button>
-                    <button type="button" class="btn btn-bottom btn-danger" disabled>抹黑 👎</button>
-                    <button type="button" class="btn btn-bottom btn-info" disabled>聲援 👍</button>
-                    <button type="button" class="btn btn-bottom btn-info" disabled>斗內 👍</button>
+                    <button type="button" class="btn btn-bottom btn-danger" disabled><scene-icon name="send-blade"/>寄刀片</button>
+                    <button type="button" class="btn btn-bottom btn-danger" disabled><scene-icon name="defame"/>抹黑</button>
+                    <button type="button" class="btn btn-bottom btn-info" disabled><scene-icon name="endorse"/>聲援</button>
+                    <button type="button" class="btn btn-bottom btn-info" disabled><scene-icon name="donate"/>斗內</button>
                 </div>
             </div>
             <div v-else>
@@ -194,19 +194,19 @@
                 <div class="tb-gap" style="margin-left: -10px;">
                     <button type="button" class="btn btn-bottom btn-danger" v-on:click="operating('send-blade')"
                             :disabled="operating_disabled || teetee_info.teetee_name === $route.params.name">
-                        寄刀片 👎
+                        <scene-icon name="send-blade"/>寄刀片
                     </button>
                     <button type="button" class="btn btn-bottom btn-danger" v-on:click="operating('defame')"
                             :disabled="operating_disabled || teetee_info.teetee_name === $route.params.name">
-                        抹黑 👎
+                        <scene-icon name="defame"/>抹黑
                     </button>
                     <button type="button" class="btn btn-bottom btn-info" v-on:click="operating('endorse')"
                             :disabled="operating_disabled">
-                        聲援 👍
+                        <scene-icon name="endorse"/>聲援
                     </button>
                     <button type="button" class="btn btn-bottom btn-info" v-on:click="operating('donate')"
                             :disabled="operating_disabled">
-                        斗內 👍
+                        <scene-icon name="donate"/>斗內
                     </button>
                 </div>
             </div>
@@ -227,6 +227,8 @@ import {msg} from '~/styles';
 import {mapActions, mapGetters, mapState} from "vuex";
 import Avatar from "~/components/Avatar";
 import Like from "~/components/Like";
+import SceneIcon from "~/components/scene/SceneIcon";
+import {ability_changes} from "~/scenes";
 
 export default {
     data: function () {
@@ -245,7 +247,8 @@ export default {
     components: {
         msg,
         Avatar,
-        Like
+        Like,
+        SceneIcon
     },
     computed: {
         ...mapState([
@@ -274,7 +277,8 @@ export default {
     methods: {
         ...mapActions([
             'load_my_profile',
-            'cool_down_rec'
+            'cool_down_rec',
+            'play_scene'
         ]),
         show_profile_type: function (profile_type) {
             switch (profile_type) {
@@ -343,6 +347,19 @@ export default {
             }).then((res) => {
                 if (res.status) {
                     this.cool_down_rec({name: 'operating', time: res.operating_time});
+
+                    // 對方的目前生命值不公開，不列入變化
+                    const {current_vitality, ...opposite_ability} = res.ability.opposite;
+
+                    this.play_scene({
+                        name: type,
+                        changes: [
+                            ...ability_changes(this.self_profile, res.ability.self),
+                            ...ability_changes(this.opposite_profile, opposite_ability, '對方')
+                        ]
+                    });
+                    if (res.ability.opposite.graduate)
+                        this.play_scene({name: 'graduate'});
 
                     Object.keys(res.ability.opposite).forEach((key) => {
                         this.opposite_profile[key] = res.ability.opposite[key];
