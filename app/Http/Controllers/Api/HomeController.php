@@ -6,15 +6,18 @@ use App\Events\ChatRoomEvent;
 use App\Events\PromptEvent;
 use App\Events\UnlockCharacterEvent;
 use App\Http\Controllers\Controller;
+use App\Investigation\Detective;
 use App\PlayAbilityOperation\Activity;
 use App\PlayAbilityOperation\Cooperation;
 use App\PlayAbilityOperation\Operating;
+use App\Models\CaseFile;
 use App\Models\ChatRoom;
 use App\Models\GameInfo;
 use App\Models\GameCharacter;
 use App\Models\Like;
 use App\Models\OwnCharacter;
 use Carbon\Carbon;
+use DomainException;
 use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -128,9 +131,10 @@ class HomeController extends Controller
      * 偶像操作(to 對方)
      *
      * @param Request $request
+     * @param Detective $detective
      * @return JsonResponse
      */
-    public function operating(Request $request)
+    public function operating(Request $request, Detective $detective)
     {
         $self_game_info = $request->user()->GameInfo;
         $cool_down = $self_game_info->CoolDown;
@@ -174,6 +178,23 @@ class HomeController extends Controller
         $self_teetee_name = $this->teetee_info($self_game_info)['teetee_name'];
         $operating = new Operating($opposite_game_info, $self_game_info);
         $operating_type = $request->post('operating_type');
+        $opposite_before = $opposite_game_info->only(Detective::LOSS_KEYS);
+
+        $is_attack = in_array($operating_type, ['send-blade', 'defame'], true);
+        $frame = $is_attack && $request->boolean('frame');
+
+        if ($is_attack) {
+            try {
+                [$case, $fake_clue] = $detective->prepare(
+                    $opposite_game_info, $self_game_info, $frame, trim((string) $request->post('frame_nickname'))
+                );
+            } catch (DomainException $e) {
+                return response()->json([
+                    'status' => 0,
+                    'message' => '操作失敗，' . $e->getMessage()
+                ], 400);
+            }
+        }
 
         switch ($operating_type) {
             case 'send-blade':
@@ -185,7 +206,7 @@ class HomeController extends Controller
                 }
 
                 $information = $operating->send_blade();
-                event(new PromptEvent($this->opposite_channel, 'danger', '你收到刀片了'));
+                $prompt = ['danger', '你收到刀片了'];
                 break;
             case 'defame':
                 if ($self_teetee_name === $opposite_name_encrypt) {
@@ -196,21 +217,25 @@ class HomeController extends Controller
                 }
 
                 $information = $operating->defame();
-                event(new PromptEvent($this->opposite_channel, 'danger', '你被抹黑了'));
+                $prompt = ['danger', '你被抹黑了'];
                 break;
             case 'endorse':
                 $information = $operating->endorse();
-                event(new PromptEvent($this->opposite_channel, 'success', "你受到偶像 $self_game_info->nickname 的讚賞了"));
+                $prompt = ['success', "你受到偶像 $self_game_info->nickname 的讚賞了"];
                 break;
             case 'donate':
                 $information = $operating->donate();
-                event(new PromptEvent($this->opposite_channel, 'success', "你收到偶像 $self_game_info->nickname 的斗內了"));
+                $prompt = ['success', "你收到偶像 $self_game_info->nickname 的斗內了"];
                 break;
             default:
                 return response()->json([
                     'status' => 0,
                     'message' => "操作無效，未有此操作"
                 ], 400);
+        }
+
+        if ($frame) {
+            $self_game_info->energy -= config('investigation.frame_energy');
         }
 
         $operating_time = $cool_down->update_operating(
@@ -221,6 +246,21 @@ class HomeController extends Controller
         $this->ability_upgrade_unlock_character($opposite_game_info, 'opposite');
 
         unset($operating);
+
+        if ($is_attack && $case) {
+            $case = $detective->record($case, $fake_clue, $opposite_game_info, $operating_type, $opposite_before);
+            $teetee = $detective->teetee($opposite_game_info);
+
+            if ($case->wasRecentlyCreated && $teetee && $case->can_assist($teetee->name)) {
+                event(new PromptEvent(
+                    $this->UserNameEncrypt2($teetee->name . '|' . $teetee->User->logged_at),
+                    'danger', "你的貼貼 $opposite_game_info->nickname 被攻擊了，到案件簿幫忙作證", 'teetee-attacked'
+                ));
+            }
+        }
+
+        // 存檔後才通知對方，避免對方重新載入時拿到舊資料
+        event(new PromptEvent($this->opposite_channel, $prompt[0], $prompt[1], $operating_type));
 
         return response()->json([
             'status' => 1,
@@ -383,8 +423,8 @@ class HomeController extends Controller
         $activity_type = $request->post('activity_type');
 
         switch ($activity_type) {
-            case 'adult-live':
-                $activity->adult_live();
+            case 'roast-live':
+                $activity->roast_live();
 
                 $this->DrawCharacter(['Watson Amelia', 'Houshou Marine'], 20);
                 break;
@@ -614,9 +654,10 @@ class HomeController extends Controller
      * 獲得自己的遊戲資料
      *
      * @param Request $request
+     * @param Detective $detective
      * @return JsonResponse
      */
-    public function my_profile(Request $request)
+    public function my_profile(Request $request, Detective $detective)
     {
         $user = $request->user();
 
@@ -635,7 +676,7 @@ class HomeController extends Controller
 
         $self_game_info = $user->GameInfo()
             ->select('name', 'nickname', 'charm', 'max_vitality', 'current_vitality', 'energy', 'graduate',
-                'popularity', 'rebirth_counter', 'reputation', 'resistance', 'signature', 'teetee', 'use_character')
+                'popularity', 'rebirth_counter', 'reputation', 'resistance', 'signature', 'teetee', 'use_character', 'black_fan_until')
             ->with(['GameCharacter' => function ($query) {
                 $query->select('tc_name', 'en_name', 'img_file_name');
             }])->first();
@@ -651,6 +692,12 @@ class HomeController extends Controller
 
         $like_num = $self_game_info->LikeTypeNum('like');
         $dislike_num = $self_game_info->LikeTypeNum('dislike');
+        $open_cases = CaseFile::query()->open()->where('victim', $name)->count();
+
+        if ($teetee = $detective->teetee($self_game_info)) {
+            $open_cases += CaseFile::query()->open()->where('victim', $teetee->name)->get()
+                ->filter(fn ($case) => $case->can_assist($name))->count();
+        }
 
         $this->UserNameEncrypt($self_game_info);
 
@@ -663,6 +710,8 @@ class HomeController extends Controller
             'dislike_num' => $dislike_num,
             'profile' => $self_game_info,
             'teetee_info' => $teetee_info,
+            'open_cases' => $open_cases,
+            'frame_energy' => config('investigation.frame_energy'),
             'cool_down' => $self_cool_down,
         ]);
     }
@@ -688,7 +737,7 @@ class HomeController extends Controller
                 $query->select('tc_name', 'en_name', 'img_file_name');
             }])->findOrFail($opposite_name, [
                 'name', 'nickname', 'charm', 'max_vitality', 'energy', 'graduate', 'popularity',
-                'rebirth_counter', 'reputation', 'resistance', 'signature', 'teetee', 'use_character'
+                'rebirth_counter', 'reputation', 'resistance', 'signature', 'teetee', 'use_character', 'black_fan_until'
             ]);
 
         $like_selectedType = $opposite_game_info->SelectedLikeType($request->user()->name);
@@ -789,6 +838,8 @@ class HomeController extends Controller
                     'status' => 1,
                     'total_pages' => ceil($idol_count / $pageRow_records),
                     'max_popularity' => $max_popularity,
+                    // 本頁第一位的全服名次
+                    'first_rank' => GameInfo::query()->where('popularity', '>', $self_popularity)->count() + $startRow_records + 1,
                     'idol_list' => $idol_list
                 ]);
             }
@@ -944,7 +995,7 @@ class HomeController extends Controller
                 config('cooldown.chat')
             );
 
-            $chat_message->GameInfo;
+            $img_file_name = optional($chat_message->GameInfo->GameCharacter)->img_file_name;
             $chat_message = $chat_message->toArray();
 
             $name = $this->UserNameEncrypt2($chat_message['name']);
@@ -953,7 +1004,7 @@ class HomeController extends Controller
             $chat_created_at = $chat_message['created_at'];
 
             try {
-                event(new ChatRoomEvent($name, $nickname, $message, $chat_created_at));
+                event(new ChatRoomEvent($name, $nickname, $message, $chat_created_at, $img_file_name));
             } catch (Exception $e) {
             }
 

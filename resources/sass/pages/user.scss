@@ -1,16 +1,33 @@
-.dark-swift-button {
-    margin: 0 32px !important;
+@import '../stage/theme';
 
-    @media screen and (max-width: 768px) {
-        position: inherit !important;
+.auth {
+    min-height: 100vh;
+}
+
+.auth-stage {
+    min-height: 100vh;
+
+    .app-footer {
+        margin-top: 12px;
+        padding: 0;
+        color: #e3daff;
     }
 
-    input[type=checkbox]:checked + label {
-        background-color: transparent !important;
+    .button.is-link {
+        color: var(--number);
     }
+}
 
-    > label {
-        height: 24px !important;
-        background-color: transparent !important;
+.auth-brand {
+    display: block;
+    margin-top: 16px;
+    color: var(--butter);
+    font-size: 34px;
+    line-height: 1.2;
+    text-align: center;
+
+    &:hover {
+        color: var(--butter);
+        text-decoration: none;
     }
 }

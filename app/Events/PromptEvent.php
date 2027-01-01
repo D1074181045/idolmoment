@@ -17,6 +17,7 @@ class PromptEvent implements ShouldBroadcast
     public $channel;
     public $type;
     public $message;
+    public $action;
 
     /**
      * Create a new event instance.
@@ -24,12 +25,14 @@ class PromptEvent implements ShouldBroadcast
      * @param $channel
      * @param $type
      * @param $message
+     * @param string|null $action 觸發此通知的操作，前端用來選擇動畫
      */
-    public function __construct($channel, $type, $message)
+    public function __construct($channel, $type, $message, $action = null)
     {
         $this->channel = $channel;
         $this->type = $type;
         $this->message = $message;
+        $this->action = $action;
     }
 
     /**
@@ -46,7 +49,8 @@ class PromptEvent implements ShouldBroadcast
     {
         return [
             'type' => $this->type,
-            'message' => $this->message
+            'message' => $this->message,
+            'action' => $this->action
         ];
     }
 

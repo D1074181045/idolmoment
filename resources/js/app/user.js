@@ -3,7 +3,9 @@ import Vue from 'vue';
 import store from '~/store';
 import router from '~/router/user';
 
+import AuthMascots from '~/components/AuthMascots';
 import Loading from '~/components/Loading';
+import StageHero from '~/components/StageHero';
 
 try {
     require('~/plugins/bootstrap');
@@ -28,7 +30,9 @@ try {
     new Vue({
         el: '#app',
         components: {
-            loading: Loading
+            'auth-mascots': AuthMascots,
+            loading: Loading,
+            'stage-hero': StageHero
         },
         store,
         router

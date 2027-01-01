@@ -27,5 +27,6 @@
 <meta name="title" content="偶像時刻">
 <meta name="description" content="偶像時刻, Hololive 二創網頁遊戲, 非營利相關, 網頁介面參考 我的桐人">
 <!-- Fonts -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC&display=swap" rel="stylesheet"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC&display=swap" rel="stylesheet"/>
 <title>偶像時刻</title>

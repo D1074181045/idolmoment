@@ -5,8 +5,12 @@ import {mapActions, mapState} from "vuex";
 import store from '~/store';
 import router from "~/router/home";
 
-import LightSwitch from "~/components/LightSwitch";
+import AppNav from "~/components/AppNav";
+import ChatRoom from "~/components/ChatRoom";
 import Loading from '~/components/Loading';
+import SceneStage from '~/components/scene/SceneStage';
+
+import {ability_changes, scenes} from '~/scenes';
 
 class vue_global {
     static variables() {
@@ -75,16 +79,25 @@ try {
     new Vue({
         el: '#app',
         components: {
-            lightswitch: LightSwitch,
-            loading: Loading
+            'app-nav': AppNav,
+            'chat-room': ChatRoom,
+            loading: Loading,
+            'scene-stage': SceneStage
         },
         store,
-        computed: mapState([
-            "personal_profile_status"
-        ]),
+        computed: {
+            ...mapState([
+                "personal_profile_status"
+            ]),
+            // 整個版面共用同一個聊天室，畫面夠寬時固定在右側
+            show_chat: function () {
+                return this.loaded && this.personal_profile_status && (this.wide || this.$route.name === 'chatroom');
+            }
+        },
         data: function () {
             return {
                 loaded: false,
+                wide: false,
                 prompt_msg: null,
                 prompt_type: null
             }
@@ -101,6 +114,14 @@ try {
         },
         mounted: function () {
             store.state.loading = this.$refs.loading;
+
+            const wide = window.matchMedia('(min-width: 1100px)');
+            const update = () => {
+                this.wide = wide.matches;
+            };
+
+            update();
+            wide.addEventListener ? wide.addEventListener('change', update) : wide.addListener(update);
         },
         methods:{
             ...mapActions([
@@ -112,8 +133,6 @@ try {
                     text: "確定登出?",
                     icon: "warning",
                     showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
                     confirmButtonText: '確定',
                     cancelButtonText: '取消',
                     focusCancel: true,
@@ -169,7 +188,12 @@ try {
 
                 Echo.private(`unlock-character-channel-${store.state.channel}`)
                     .listen('.unlock-character-event', ({character}) => {
-                        unlock_character_message(character);
+                        // 推播可能比觸發解鎖的請求更早回來，稍等讓該操作的動畫先排入
+                        setTimeout(() => {
+                            store.dispatch('play_scene', {name: 'unlock'}).then(() => {
+                                unlock_character_message(character);
+                            });
+                        }, 600);
                     });
                 Echo.private(`danger-channel-${store.state.channel}`)
                     .listen('.danger-event', (data) => {
@@ -178,7 +202,7 @@ try {
 
                 function unlock_character_message (new_character_name) {
                     console.log('[獲得新偶像]', new_character_name);
-                    let character = '<div style="color: #DC3545;">' + new_character_name + '</div>';
+                    let character = '<div>' + new_character_name + '</div>';
 
                     return Swal.fire({
                         title: "已解鎖新偶像",
@@ -188,21 +212,42 @@ try {
                     });
                 }
 
+                const show_prompt = ({type, message}) => {
+                    if (this.clear_prompt_msg) clearTimeout(this.clear_prompt_msg);
+
+                    this.prompt_type = type;
+                    this.prompt_msg = message;
+
+                    this.clear_prompt_msg = setTimeout(() => {
+                        this.prompt_msg = null;
+                    }, 10000);
+                }
+
+                Echo.private('news-channel')
+                    .listen('.news-event', (data) => {
+                        show_prompt(data);
+                    });
+
                 const danger_event = (data) => {
                     console.log('[緊急事件]', {type: data.type, message: data.message});
                     if (data.message) {
-                        if (this.clear_prompt_msg) clearTimeout(this.clear_prompt_msg);
+                        show_prompt(data);
 
-                        this.prompt_type = data.type;
-                        this.prompt_msg = data.message;
+                        const before = {...store.state.profile};
+                        const scene_name = `received-${data.action}`;
 
                         this.load_my_profile().then(() => {
                             store.state.prompt_count++;
-                        });
 
-                        this.clear_prompt_msg = setTimeout(() => {
-                            this.prompt_msg = null;
-                        }, 10000);
+                            if (scenes[scene_name]) {
+                                store.dispatch('play_scene', {
+                                    name: scene_name,
+                                    changes: ability_changes(before, store.state.profile)
+                                });
+                                if (store.state.profile.graduate && !before.graduate)
+                                    store.dispatch('play_scene', {name: 'received-graduate'});
+                            }
+                        });
                     }
                 }
             }

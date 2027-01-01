@@ -16,6 +16,7 @@ class ChatRoomEvent implements ShouldBroadcast
 
     public $name;
     public $nickname;
+    public $img_file_name;
     public $message;
     public $chat_created_at;
 
@@ -26,14 +27,16 @@ class ChatRoomEvent implements ShouldBroadcast
      * @param $nickname
      * @param $message
      * @param $chat_created_at
+     * @param $img_file_name
      * @throws \Exception
      */
-    public function __construct($name, $nickname, $message, $chat_created_at)
+    public function __construct($name, $nickname, $message, $chat_created_at, $img_file_name = null)
     {
         $this->name = $name;
         $this->nickname = $nickname;
         $this->message = $message;
         $this->chat_created_at = $chat_created_at;
+        $this->img_file_name = $img_file_name;
     }
 
     /**

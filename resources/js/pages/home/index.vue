@@ -1,178 +1,127 @@
 <template>
     <div>
-        <div class="tb">
-            <h3>我的偶像</h3>
-            <table class="table">
-                <tbody>
-                <tr>
-                    <th class="table-active">暱稱</th>
-                    <td>{{ profile.nickname }}</td>
-                    <td rowspan="2" style="width: 80px;">
-                        <Avatar
-                            :class_name="'img-big'"
-                            :img_file_name="profile.game_character.img_file_name"
-                            :img_name="profile.game_character.tc_name"
-                            :lazy="false"
-                        />
-                    </td>
-                </tr>
-                <tr>
-                    <th class="table-active">偶像</th>
-                    <td>{{ profile.game_character.tc_name }}</td>
-                </tr>
-                <tr>
-                    <th class="table-info">人氣</th>
-                    <AbilityPrevOrNext
-                        :prev_ability="prev_ability.popularity"
-                        :next_ability="next_ability.popularity"
-                        :ability="profile.popularity"
-                    />
-                    <td>
-                        <Like :like_num="like_num"
-                              :dislike_num="dislike_num"
-                              :can_seed="false"
-                        />
-                    </td>
-                </tr>
-                <tr>
-                    <th class="table-info">名聲</th>
-                    <AbilityPrevOrNext
-                        :prev_ability="prev_ability.reputation"
-                        :next_ability="next_ability.reputation"
-                        :ability="profile.reputation"
-                        :colspan="2"
-                    />
-                </tr>
-                <tr>
-                    <th class="table-info">最大生命值</th>
-                    <AbilityPrevOrNext
-                        :prev_ability="prev_ability.max_vitality"
-                        :next_ability="next_ability.max_vitality"
-                        :ability="profile.max_vitality"
-                        :colspan="2"
-                    />
-                </tr>
-                <tr>
-                    <th class="table-info">目前生命值</th>
-                    <AbilityPrevOrNext
-                        :prev_ability="prev_ability.current_vitality"
-                        :next_ability="next_ability.current_vitality"
-                        :ability="profile.current_vitality"
-                        :colspan="2"
-                    />
-                </tr>
-                <tr>
-                    <th class="table-info">精力</th>
-                    <AbilityPrevOrNext
-                        :prev_ability="prev_ability.energy"
-                        :next_ability="next_ability.energy"
-                        :ability="profile.energy"
-                        :colspan="2"
-                    />
-                </tr>
-                <tr>
-                    <th class="table-info">抗壓性</th>
-                    <AbilityPrevOrNext
-                        :prev_ability="prev_ability.resistance"
-                        :next_ability="next_ability.resistance"
-                        :ability="profile.resistance"
-                        :colspan="2"
-                    />
-                </tr>
-                <tr>
-                    <th class="table-info">魅力</th>
-                    <AbilityPrevOrNext
-                        :prev_ability="prev_ability.charm"
-                        :next_ability="next_ability.charm"
-                        :ability="profile.charm"
-                        :colspan="2"
-                    />
-                </tr>
-                <tr>
-                    <th class="table-secondary">轉生次數</th>
-                    <td colspan="2">{{ NumberFormat(profile.rebirth_counter) }}</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="tb">
-            <h3>個人設定</h3>
-            <msg v-if="signature_ban.time">剩餘時間：{{ signature_ban.time }}</msg>
-            <div class="tb-gap">
-                <div class="setting">
-                    <label style="width: 80px;margin-bottom: 0;">簽名檔</label>
-                    <input placeholder="最多30個字" type="text" class="form-control" maxlength="30"
-                           :class="disabled_class(class_signature_disabled)"
-                           v-model="signature" v-on:input="ban_signature"/>
-                    <button type="button" class="btn btn-primary"
-                            :disabled="signature_ban.status" v-on:click="set_signature">更新
+        <IdolHero :character="profile.game_character" :name="profile.nickname" :words="profile.signature || ''"
+                  :sub="profile.game_character.tc_name">
+            <BlackFan slot="tag" v-if="profile.black_fan"/>
+            <template slot="left">
+                <span class="label">人氣</span>
+                <div class="big">
+                    <AbilityPrevOrNext v-bind="ability('popularity')"/>
+                </div>
+                <Like :like_num="like_num" :dislike_num="dislike_num" :can_seed="false"/>
+            </template>
+            <template slot="right">
+                <div class="gauge-text">
+                    <span>生命值</span>
+                    <span><AbilityPrevOrNext v-bind="ability('current_vitality')"/> / {{ NumberFormat(profile.max_vitality) }}</span>
+                </div>
+                <div class="gauge"><i :style="{width: `${vitality_rate}%`}"></i></div>
+                <p class="more">
+                    轉生 {{ NumberFormat(profile.rebirth_counter) }} 次
+                    <template v-if="teetee_info.teetee_status"><br>和{{ profile.teetee }}貼貼中</template>
+                </p>
+            </template>
+        </IdolHero>
+
+        <div class="page-body">
+            <dl class="stats">
+                <div v-for="stat in stats" :key="stat.key">
+                    <dt>{{ stat.name }}</dt>
+                    <dd><AbilityPrevOrNext v-bind="ability(stat.key)"/></dd>
+                </div>
+            </dl>
+
+            <section class="section">
+                <div class="section-head">
+                    <h2>今天做什麼？</h2>
+                    <span class="wait" v-if="activity_ban.time">再等 {{ activity_ban.time }} 秒</span>
+                </div>
+                <p class="note" v-if="profile.graduate">
+                    你已經畢業，不能再進行活動。到<router-link :to="{name: 'rebirth'}">偶像轉生</router-link>選一位偶像重新出發吧。
+                </p>
+                <div class="actions">
+                    <button type="button" class="action" v-for="activity in activity_list" :key="activity.en"
+                            :disabled="activity_ban.status || !!profile.graduate" v-on:click="do_activity(activity.en)">
+                        <SceneIcon :name="activity.en"/>
+                        <strong>{{ activity.tc }}</strong>
+                        <small>{{ activity.effect }}</small>
                     </button>
                 </div>
-                <div class="setting">
-                    <label style="width: 80px;margin-bottom: 0;">貼貼</label>
-                    <input type="text" maxlength="12" class="form-control" style="transition: all 0.2s ease 0s;"
-                           :class="disabled_class(!teetee_info.teetee_status)" v-model="teetee"/>
-                    <button type="button" class="btn btn-primary" :class="{ 'btn-loading':teetee_updating }"
-                            v-on:click="set_teetee">設定
+            </section>
+
+            <section class="cooperation">
+                <button type="button" class="button" v-for="cooperation in cooperation_list" :key="cooperation.en"
+                        :disabled="cooperation_ban.status || !can_cooperate" v-on:click="do_cooperation(cooperation.en)">
+                    <SceneIcon :name="cooperation.en"/>{{ cooperation.tc }}
+                </button>
+                <p class="note">{{ cooperation_note }}</p>
+            </section>
+
+            <section class="section">
+                <div class="section-head">
+                    <h2>簽名檔和貼貼</h2>
+                    <button type="button" class="button is-link" :aria-expanded="String(show_setting)"
+                            v-on:click="show_setting = !show_setting">{{ show_setting ? '收起' : '修改' }}
                     </button>
                 </div>
-            </div>
-        </div>
-        <div class="tb" v-if="!profile.graduate">
-            <h3>個人活動</h3>
-            <msg v-if="activity_ban.time">剩餘時間：{{ activity_ban.time }}</msg>
-            <div class="tb-gap" style="margin-left: -10px;">
-                <button type="button" class="btn btn-bottom btn-info"
-                        v-for="activity in activity_list" v-on:click="do_activity(activity.en)"
-                        :disabled="activity_ban.status"
-                >{{ activity.tc }}
-                </button>
-            </div>
-            <h3 style="padding-top: 15px;border-top: 1px solid var(--border-color);">
-                {{ teetee_info.teetee_graduate ? '合作活動 (貼貼已畢業)' : '合作活動' }}
-            </h3>
-            <msg v-if="cooperation_ban.time">剩餘時間：{{ cooperation_ban.time }}</msg>
-            <div class="tb-gap" style="margin-left: -10px;">
-                <button type="button" class="btn btn-bottom btn-info"
-                        v-for="cooperation in cooperation_list" v-on:click="do_cooperation(cooperation.en)"
-                        :disabled="cooperation_ban.status || !teetee_info.teetee_status || teetee_info.teetee_graduate"
-                >{{ cooperation.tc }}
-                </button>
-            </div>
-        </div>
-        <div class="tb" v-else>
-            <h3>已畢業，無法進行任何活動</h3>
-            <div class="tb-gap" style="margin-left: -10px;">
-                <button type="button" class="btn btn-bottom btn-info"
-                        v-for="activity in activity_list" disabled>{{ activity.tc }}
-                </button>
-            </div>
+                <div class="panel setting" v-if="show_setting">
+                    <form class="field" v-on:submit.prevent="set_signature">
+                        <label for="signature">簽名檔</label>
+                        <div class="field-row">
+                            <input id="signature" placeholder="最多 30 個字" type="text" class="input" maxlength="30" autocomplete="off"
+                                   :class="disabled_class(class_signature_disabled)"
+                                   v-model="signature" v-on:input="ban_signature"/>
+                            <button type="submit" class="button" :disabled="signature_ban.status">
+                                {{ signature_ban.time ? `${signature_ban.time} 秒` : '更新' }}
+                            </button>
+                        </div>
+                    </form>
+                    <form class="field" v-on:submit.prevent="set_teetee">
+                        <label for="teetee">貼貼對象的暱稱</label>
+                        <div class="field-row">
+                            <input id="teetee" type="text" maxlength="12" class="input" autocomplete="off" placeholder="留空就是取消貼貼"
+                                   :class="{'is-valid': teetee_info.teetee_status}" v-model="teetee"/>
+                            <button type="submit" class="button" :class="{'btn-loading': teetee_updating}">設定</button>
+                        </div>
+                        <small>{{ teetee_note }}</small>
+                    </form>
+                </div>
+            </section>
         </div>
     </div>
 </template>
 
 <script>
-import {msg} from '~/styles';
 import {mapState, mapGetters, mapActions} from "vuex";
-import Avatar from "~/components/Avatar";
+import IdolHero from "~/components/IdolHero";
 import Like from "~/components/Like";
+import BlackFan from "~/components/BlackFan";
 import AbilityPrevOrNext from "~/components/AbilityPrevOrNext";
+import SceneIcon from "~/components/scene/SceneIcon";
 import {signature_re, teetee_re} from "~/regex";
+import {ability_changes} from "~/scenes";
 
 export default {
     data: function () {
         return {
             activity_list: [
-                {en: 'adult-live', tc: '成人直播'},
-                {en: 'live', tc: '直播'},
-                {en: 'do-good-things', tc: '做善事'},
-                {en: 'go-to-sleep', tc: '睡覺'},
-                {en: 'meditation', tc: '打坐'}
+                {en: 'roast-live', tc: '毒舌直播', effect: '人氣大漲、名聲降'},
+                {en: 'live', tc: '直播', effect: '人氣、名聲、魅力升'},
+                {en: 'do-good-things', tc: '做善事', effect: '名聲、魅力升'},
+                {en: 'go-to-sleep', tc: '睡覺', effect: '恢復生命值'},
+                {en: 'meditation', tc: '打坐', effect: '恢復精力'}
             ],
             cooperation_list: [
                 {en: 'play-ordinary-game', tc: '玩普通遊戲'},
                 {en: 'play-tacit-game', tc: '玩默契遊戲'},
             ],
+            stats: [
+                {key: 'reputation', name: '名聲'},
+                {key: 'energy', name: '精力'},
+                {key: 'resistance', name: '抗壓性'},
+                {key: 'charm', name: '魅力'}
+            ],
+            show_setting: false,
             class_signature_disabled: false,
             teetee_updating: false,
             signature: this.$store.state.profile.signature,
@@ -182,10 +131,11 @@ export default {
         }
     },
     components: {
-        msg,
-        Avatar,
+        IdolHero,
         Like,
-        AbilityPrevOrNext
+        AbilityPrevOrNext,
+        BlackFan,
+        SceneIcon
     },
     computed: {
         ...mapState([
@@ -204,7 +154,23 @@ export default {
         ...mapGetters([
             'NumberFormat',
             'disabled_class'
-        ])
+        ]),
+        vitality_rate: function () {
+            return Math.max(0, Math.min(100, this.profile.current_vitality / this.profile.max_vitality * 100));
+        },
+        can_cooperate: function () {
+            return !this.profile.graduate && !!this.teetee_info.teetee_status && !this.teetee_info.teetee_graduate;
+        },
+        cooperation_note: function () {
+            if (this.profile.graduate) return '';
+            if (this.teetee_info.teetee_graduate) return '貼貼已經畢業，暫時不能一起玩。';
+            if (!this.teetee_info.teetee_status) return '和另一位偶像互相設定貼貼後，就能一起玩遊戲。';
+            return this.cooperation_ban.time ? `再等 ${this.cooperation_ban.time} 秒才能一起玩` : `和${this.profile.teetee}一起玩`;
+        },
+        teetee_note: function () {
+            if (this.teetee_info.teetee_status) return `你和${this.profile.teetee}互相貼貼中`;
+            return this.profile.teetee ? `等${this.profile.teetee}也把你設為貼貼就會成立` : '雙方互相設定才會成立';
+        }
     },
     watch: {
         prompt_count: function () {
@@ -230,9 +196,13 @@ export default {
         this.init_ability('next');
     },
     methods: {
+        ability: function (key) {
+            return {ability: this.profile[key], prev_ability: this.prev_ability[key], next_ability: this.next_ability[key]};
+        },
         ...mapActions([
             'load_my_profile',
-            'cool_down_rec'
+            'cool_down_rec',
+            'play_scene'
         ]),
         init_ability: function (type) {
             [
@@ -264,6 +234,9 @@ export default {
                     this.teetee_info.teetee_status = res.teetee_status;
                     this.teetee_info.teetee_name = res.teetee_name;
                     this.teetee_info.teetee_graduate = res.teetee_graduate;
+
+                    if (this.teetee)
+                        this.play_scene({name: res.teetee_status ? 'teetee' : 'teetee-waiting'});
                 }
             }).finally(() => {
                 this.teetee_updating = false;
@@ -280,6 +253,7 @@ export default {
             }).then((res) => {
                 if (res.status) {
                     this.profile.signature = this.signature;
+                    this.play_scene({name: 'signature'});
                     this.cool_down_rec({name: 'signature', time: res.signature_time}).then(this.ban_signature);
                 }
             }).catch(() => {
@@ -299,6 +273,7 @@ export default {
             }).then((res) => {
                 if (res.status) {
                     this.cool_down_rec({name: 'activity', time: res.activity_time});
+                    this.play_scene({name: activity_type, changes: ability_changes(this.profile, res.ability)});
 
                     Object.keys(res.ability).forEach((key) => {
                         this.prev_ability[key] = this.profile[key];
@@ -324,6 +299,7 @@ export default {
             }).then((res) => {
                 if (res.status) {
                     this.cool_down_rec({name: 'cooperation', time: res.cooperation_time});
+                    this.play_scene({name: cooperation_type, changes: ability_changes(this.profile, res.ability)});
 
                     Object.keys(res.ability).forEach((key) => {
                         this.prev_ability[key] = this.profile[key];
@@ -341,13 +317,43 @@ export default {
 }
 </script>
 
-<style scoped>
-input[type="text"] {
-    width: 80%;
+<style scoped lang="scss">
+.cooperation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    margin-top: 12px;
+
+    .button {
+        min-height: 54px;
+        padding: 4px 8px;
+        gap: 8px;
+    }
+
+    .scene-icon {
+        margin: 0;
+    }
+
+    .note {
+        grid-column: 1 / -1;
+        min-height: 24px;
+        margin: 0;
+        text-align: center;
+    }
 }
 
-button.btn.btn-bottom {
-    margin-bottom: 12px;
-    margin-right: 3px;
+.setting {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px 24px;
+
+    .field {
+        margin: 0;
+    }
+
+    .button {
+        flex: none;
+        min-width: 76px;
+    }
 }
 </style>

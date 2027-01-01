@@ -1,5 +1,6 @@
 <template>
-    <div :class="class_name" v-if="img_file_name">
+    <!-- 換角色時重新建立，img_error 會直接移除失敗的圖檔來源 -->
+    <div class="avatar" v-if="img_file_name" :key="img_file_name">
         <picture>
             <template v-if="lazy">
                 <source v-for="{type, ext} in source_list"
@@ -27,7 +28,7 @@
 import {mapGetters} from 'vuex';
 
 export default {
-    props: ['class_name', 'img_file_name', 'img_name', 'lazy'],
+    props: ['img_file_name', 'img_name', 'lazy'],
     data: function () {
         return {
             source_list: [
@@ -52,31 +53,16 @@ export default {
 </script>
 
 <style scoped lang="scss">
-    @mixin img_def {
-        margin: 0 auto;
-        text-align: center;
-        position: relative;
+    .avatar {
         overflow: hidden;
-        background-color: rgb(255, 255, 255);
-    }
+        background: #e9e0fb;
 
-    .img-big {
-        max-width: 160px;
-        @include img_def;
-
-        > picture img {
-            height: 160px;
-            width: 160px;
-        }
-    }
-
-    .img-small {
-        max-width: 60px;
-        @include img_def;
-
-        > picture img {
-            height: 60px;
-            width: 60px;
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1;
+            object-fit: cover;
         }
     }
 
@@ -90,4 +76,3 @@ export default {
         }
     }
 </style>
-

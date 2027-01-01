@@ -1,12 +1,12 @@
 <template>
-    <div class="show-hide-toggle-button">
-        <input type="checkbox" :id="id_name" v-on:click="password_toggle" />
-        <label style="margin-bottom: 0;" :for="id_name" :title="pw_toggle(show).title">Toggle</label>
-    </div>
+    <button type="button" class="icon-button" :title="title" :aria-label="title" :aria-pressed="String(show)"
+            v-on:click="password_toggle">
+        <LineIcon :name="show ? 'eye' : 'eye-off'"/>
+    </button>
 </template>
 
 <script>
-import {mapGetters} from "vuex";
+import LineIcon from "./LineIcon";
 
 export default {
     data: function () {
@@ -14,13 +14,17 @@ export default {
             'show': false
         }
     },
-    props: ['id_name'],
-    computed: mapGetters([
-        'pw_toggle'
-    ]),
+    components: {
+        LineIcon
+    },
+    computed: {
+        title: function () {
+            return this.show ? '隱藏密碼' : '顯示密碼';
+        }
+    },
     methods: {
-        password_toggle: function (e) {
-            this.show = e.target.checked;
+        password_toggle: function () {
+            this.show = !this.show;
 
             this.$emit('pw_toggle_event', {
                 'checked': this.show
@@ -29,34 +33,3 @@ export default {
     }
 }
 </script>
-
-<style scoped lang="scss">
-    .show-hide-toggle-button {
-        display: flex;
-        align-items: center;
-
-        > input[type=checkbox] {
-            display: none;
-
-            &:checked + label {
-                -webkit-background-image: url('https://ik.imagekit.io/7bjbvrubevy/password-toggle-button/show-v0.0.1');
-                background-image: url('https://ik.imagekit.io/7bjbvrubevy/password-toggle-button/show-v0.0.1');
-            }
-        }
-
-        > label {
-            width: 1.2rem;
-            height: 1rem;
-            text-indent: -9999px;
-            -webkit-background-image: url('https://ik.imagekit.io/7bjbvrubevy/password-toggle-button/hide-v0.0.1');
-            background-image: url('https://ik.imagekit.io/7bjbvrubevy/password-toggle-button/hide-v0.0.1');
-            background-repeat: no-repeat;
-            -webkit-background-size: 18px 18px;
-            background-size: 18px 18px;
-            -webkit-transition: all 0.2s ease 0s;
-            transition: all 0.2s ease 0s;
-            cursor: pointer;
-        }
-    }
-</style>
-

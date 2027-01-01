@@ -1,238 +1,105 @@
 <template>
-    <div>
-        <div class="tb">
-            <h3>玩家資料</h3>
-            <div class="text-center" style="margin: 12px 0 12px 0;">
-                <button type="button" class="btn btn-info" style="width: 115px;"
-                        v-on:click="switch_show">{{ next_name }}
-                </button>
-            </div>
-            <div v-if="profile_type === 'details'">
-                <table class="table">
-                    <tbody>
-                    <tr>
-                        <th class="table-active">暱稱</th>
-                        <td>{{ opposite_profile.nickname }}</td>
-                        <td rowspan="2" style="width: 80px;">
-                            <Avatar
-                                :class_name="'img-big'"
-                                :img_file_name="opposite_profile.game_character.img_file_name"
-                                :img_name="opposite_profile.game_character.tc_name"
-                                :lazy="false"
-                            />
-                        </td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">偶像</th>
-                        <td>{{ opposite_profile.game_character.tc_name }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-info">人氣</th>
-                        <td>{{ NumberFormat(opposite_profile.popularity) }}</td>
-                        <td>
-                            <Like
-                                :like_num="opposite_like_num"
-                                :dislike_num="opposite_dislike_num"
-                                :like_select="like_select"
-                                :like_name="opposite_profile.name"
-                                :can_seed="true"
-                                v-on:like_event="like_event"
-                            />
-                        </td>
-                    </tr>
-                    <tr>
-                        <th class="table-info">名聲</th>
-                        <td colspan="2">{{ NumberFormat(opposite_profile.reputation) }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-info">最大生命值</th>
-                        <td colspan="2">{{ NumberFormat(opposite_profile.max_vitality) }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-info">精力</th>
-                        <td colspan="2">{{ NumberFormat(opposite_profile.energy) }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-info">抗壓性</th>
-                        <td colspan="2">{{ NumberFormat(opposite_profile.resistance) }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-info">魅力</th>
-                        <td colspan="2">{{ NumberFormat(opposite_profile.charm) }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-primary">簽名檔</th>
-                        <td colspan="2" style="color:#DC3545;">{{ opposite_profile.signature }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-secondary">轉生次數</th>
-                        <td colspan="2">{{ NumberFormat(opposite_profile.rebirth_counter) }}</td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-            <div style="display: flex" v-else>
-                <table style="width: 50%" class="table">
-                    <tbody>
-                    <tr>
-                        <th class="table-active" colspan="2" style="text-align: center">
-                            我的偶像
-                        </th>
-                    </tr>
-                    <tr>
-                        <td colspan="2" style="width: 80px;">
-                            <Avatar
-                                :class_name="'img-big'"
-                                :img_file_name="self_profile.game_character.img_file_name"
-                                :img_name="self_profile.game_character.tc_name"
-                            />
-                        </td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">暱稱</th>
-                        <td>{{ self_profile.nickname }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">偶像</th>
-                        <td>{{ self_profile.game_character.tc_name }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">人氣</th>
-                        <td colspan="2">{{ NumberFormat(self_profile.popularity) }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">名聲</th>
-                        <td colspan="2">{{ NumberFormat(self_profile.reputation) }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">最大生命值</th>
-                        <td colspan="2">{{ NumberFormat(self_profile.max_vitality) }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">精力</th>
-                        <td colspan="2">{{ NumberFormat(self_profile.energy) }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">抗壓性</th>
-                        <td colspan="2">{{ NumberFormat(self_profile.resistance) }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">魅力</th>
-                        <td colspan="2">{{ NumberFormat(self_profile.charm) }}</td>
-                    </tr>
-                    </tbody>
-                </table>
-                <table style="width: 50%" class="table">
-                    <tbody>
-                    <tr>
-                        <th class="table-active" colspan="2" style="text-align: center">
-                            對方偶像
-                        </th>
-                    </tr>
-                    <tr>
-                        <td colspan="2" style="width: 80px;">
-                            <Avatar
-                                :class_name="'img-big'"
-                                :img_file_name="opposite_profile.game_character.img_file_name"
-                                :img_name="opposite_profile.game_character.tc_name"
-                            />
-                        </td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">暱稱</th>
-                        <td>{{ opposite_profile.nickname }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">偶像</th>
-                        <td>{{ opposite_profile.game_character.tc_name }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">人氣</th>
-                        <td colspan="2">{{ NumberFormat(opposite_profile.popularity) }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">名聲</th>
-                        <td colspan="2">{{ NumberFormat(opposite_profile.reputation) }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">最大生命值</th>
-                        <td colspan="2">{{ NumberFormat(opposite_profile.max_vitality) }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">精力</th>
-                        <td colspan="2">{{ NumberFormat(opposite_profile.energy) }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">抗壓性</th>
-                        <td colspan="2">{{ NumberFormat(opposite_profile.resistance) }}</td>
-                    </tr>
-                    <tr>
-                        <th class="table-active">魅力</th>
-                        <td colspan="2">{{ NumberFormat(opposite_profile.charm) }}</td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+    <div v-if="opposite_loaded">
+        <IdolHero :character="opposite_profile.game_character" :name="opposite_profile.nickname" :words="opposite_profile.signature || ''"
+                  :sub="hero_sub">
+            <BlackFan slot="tag" v-if="opposite_profile.black_fan"/>
+            <template slot="left">
+                <span class="label">人氣</span>
+                <div class="big">{{ NumberFormat(opposite_profile.popularity) }}</div>
+                <p class="more">轉生 {{ NumberFormat(opposite_profile.rebirth_counter) }} 次</p>
+            </template>
+            <Like slot="right" class="hero-like"
+                  :like_num="opposite_like_num"
+                  :dislike_num="opposite_dislike_num"
+                  :like_select="like_select"
+                  :like_name="opposite_profile.name"
+                  :can_seed="true"
+                  v-on:like_event="like_event"
+            />
+        </IdolHero>
 
-        <div class="tb" v-if="opposite_profile.name !== self_profile.name && opposite_loaded">
-            <h3 v-if="opposite_profile.graduate">對方已畢業</h3>
-            <h3 v-else-if="self_profile.graduate">你已畢業</h3>
-            <h3 v-else>操作</h3>
-            <div v-if="opposite_profile.graduate || self_profile.graduate">
-                <div class="tb-gap" style="margin-left: -10px;">
-                    <button type="button" class="btn btn-bottom btn-danger" disabled>寄刀片 👎</button>
-                    <button type="button" class="btn btn-bottom btn-danger" disabled>抹黑 👎</button>
-                    <button type="button" class="btn btn-bottom btn-info" disabled>聲援 👍</button>
-                    <button type="button" class="btn btn-bottom btn-info" disabled>斗內 👍</button>
+        <div class="page-body">
+            <div class="tabs" role="group" aria-label="能力顯示方式" v-if="!is_self">
+                <button type="button" :aria-pressed="String(profile_type === 'details')" v-on:click="show_profile_type('details')">能力</button>
+                <button type="button" :aria-pressed="String(profile_type === 'comparison')" v-on:click="show_profile_type('comparison')">和我比較</button>
+            </div>
+
+            <dl class="stats" v-if="is_self || profile_type === 'details'">
+                <div v-for="stat in stats.slice(1)" :key="stat.key">
+                    <dt>{{ stat.name }}</dt>
+                    <dd>{{ NumberFormat(opposite_profile[stat.key]) }}</dd>
+                </div>
+            </dl>
+            <div class="panel compare" v-else>
+                <div class="compare-head"><span>{{ self_profile.nickname }}</span><span>{{ opposite_profile.nickname }}</span></div>
+                <div class="compare-row" v-for="row in comparison" :key="row.key">
+                    <span>{{ NumberFormat(row.mine) }}</span>
+                    <span class="name">{{ row.name }}</span>
+                    <span>{{ NumberFormat(row.theirs) }}</span>
+                    <div class="bars" aria-hidden="true">
+                        <i :style="{width: `${row.mine_rate}%`}"></i>
+                        <i class="is-theirs" :style="{width: `${row.theirs_rate}%`}"></i>
+                    </div>
                 </div>
             </div>
-            <div v-else>
-                <msg v-if="operating_ban.time">
-                    剩餘時間：{{ operating_ban.time }}
-                </msg>
-                <div class="tb-gap" style="margin-left: -10px;">
-                    <button type="button" class="btn btn-bottom btn-danger" v-on:click="operating('send-blade')"
-                            :disabled="operating_disabled || teetee_info.teetee_name === $route.params.name">
-                        寄刀片 👎
-                    </button>
-                    <button type="button" class="btn btn-bottom btn-danger" v-on:click="operating('defame')"
-                            :disabled="operating_disabled || teetee_info.teetee_name === $route.params.name">
-                        抹黑 👎
-                    </button>
-                    <button type="button" class="btn btn-bottom btn-info" v-on:click="operating('endorse')"
-                            :disabled="operating_disabled">
-                        聲援 👍
-                    </button>
-                    <button type="button" class="btn btn-bottom btn-info" v-on:click="operating('donate')"
-                            :disabled="operating_disabled">
-                        斗內 👍
+
+            <section class="section" v-if="!is_self">
+                <div class="section-head">
+                    <h2>對{{ opposite_profile.nickname }}做什麼？</h2>
+                    <span class="wait" v-if="operating_ban.time">再等 {{ operating_ban.time }} 秒</span>
+                </div>
+                <p class="note" v-if="opposite_profile.graduate">對方已經畢業，不能再互動。</p>
+                <p class="note" v-else-if="self_profile.graduate">
+                    你已經畢業，不能再互動。到<router-link :to="{name: 'rebirth'}">偶像轉生</router-link>選一位偶像重新出發吧。
+                </p>
+                <div class="actions is-four">
+                    <button v-for="item in operations" :key="item.type" type="button" class="action" :class="{'is-danger': item.attack}"
+                            :disabled="operating_disabled || !!opposite_profile.graduate || !!self_profile.graduate || (item.attack && is_teetee)"
+                            v-on:click="operating(item.type)">
+                        <SceneIcon :name="item.type"/>
+                        <strong>{{ item.name }}</strong>
+                        <small>{{ item.effect }}</small>
                     </button>
                 </div>
-            </div>
-        </div>
+                <template v-if="!opposite_profile.graduate && !self_profile.graduate">
+                    <p class="note after" v-if="is_teetee">你們互相貼貼，不能攻擊對方。</p>
+                    <div class="panel frame-up" v-else>
+                        <p class="note">寄刀片和抹黑會留下線索，被對方揪出來會名聲大跌。</p>
+                        <label class="check">
+                            <input type="checkbox" v-model="frame" :disabled="!can_frame"/>
+                            攻擊時嫁禍給別人（花費 {{ NumberFormat(frame_energy) }} 精力{{ can_frame ? '' : '，目前精力不足' }}）
+                        </label>
+                        <template v-if="frame && can_frame">
+                            <input type="text" class="input" maxlength="12" v-model="frame_nickname" autocomplete="off"
+                                   aria-label="嫁禍對象的暱稱" placeholder="對象的暱稱，留空則隨機"/>
+                            <p class="note">這次會留下一條指向對方的假線索。每案只能嫁禍一次，被揪出來會失去更多名聲。</p>
+                        </template>
+                    </div>
+                </template>
+            </section>
 
-        <div class="tb">
-            <h3>獲得情報</h3>
-            <div style="display: flex" v-for="(information, index) in information_list">
-                <div style="color: rgb(153, 153, 153);user-select: none;width: 30px;">{{ index + 1 }}</div>
-                <div style="display: flex;" v-html="information"></div>
-            </div>
+            <section class="section" v-if="information_list.length">
+                <div class="section-head"><h2>剛才發生的事</h2></div>
+                <ol class="panel information">
+                    <li v-for="(information, index) in information_list" :key="index" v-html="information"></li>
+                </ol>
+            </section>
         </div>
     </div>
 </template>
 
 <script>
-import {msg} from '~/styles';
 import {mapActions, mapGetters, mapState} from "vuex";
-import Avatar from "~/components/Avatar";
+import BlackFan from "~/components/BlackFan";
+import IdolHero from "~/components/IdolHero";
 import Like from "~/components/Like";
+import SceneIcon from "~/components/scene/SceneIcon";
+import {ability_changes} from "~/scenes";
 
 export default {
     data: function () {
         return {
             information_list: [],
-            next_name: null,
             opposite_like_num: 0,
             opposite_dislike_num: 0,
             like_select: null,
@@ -240,17 +107,35 @@ export default {
             profile_type: localStorage.profile_type ? localStorage.profile_type : 'details',
             opposite_loaded: false,
             title: null,
+            frame: false,
+            frame_nickname: '',
+            stats: [
+                {key: 'popularity', name: '人氣'},
+                {key: 'reputation', name: '名聲'},
+                {key: 'max_vitality', name: '最大生命值'},
+                {key: 'energy', name: '精力'},
+                {key: 'resistance', name: '抗壓性'},
+                {key: 'charm', name: '魅力'}
+            ],
+            operations: [
+                {type: 'send-blade', name: '寄刀片', effect: '對方生命值、精力降', attack: true},
+                {type: 'defame', name: '抹黑', effect: '對方人氣、名聲大跌', attack: true},
+                {type: 'endorse', name: '聲援', effect: '雙方人氣、名聲、魅力升'},
+                {type: 'donate', name: '斗內', effect: '對方精力升，你的名聲升'}
+            ]
         }
     },
     components: {
-        msg,
-        Avatar,
-        Like
+        BlackFan,
+        IdolHero,
+        Like,
+        SceneIcon
     },
     computed: {
         ...mapState([
             'api_prefix',
-            'teetee_info'
+            'teetee_info',
+            'frame_energy'
         ]),
         ...mapState({
             self_profile: 'profile',
@@ -259,7 +144,32 @@ export default {
         }),
         ...mapGetters([
             'NumberFormat',
-        ])
+        ]),
+        is_self: function () {
+            return this.opposite_profile.name === this.self_profile.name;
+        },
+        is_teetee: function () {
+            return this.teetee_info.teetee_name === this.opposite_profile.name;
+        },
+        hero_sub: function () {
+            return this.opposite_profile.game_character.tc_name
+                + (this.opposite_profile.graduate ? '，已畢業' : this.is_teetee ? '，你的貼貼' : '');
+        },
+        comparison: function () {
+            return this.stats.map(({key, name}) => {
+                const mine = this.self_profile[key], theirs = this.opposite_profile[key];
+                const max = Math.max(mine, theirs, 1);
+
+                return {
+                    key, name, mine, theirs,
+                    mine_rate: Math.max(mine, 0) / max * 100,
+                    theirs_rate: Math.max(theirs, 0) / max * 100
+                };
+            });
+        },
+        can_frame: function () {
+            return this.self_profile.energy > this.frame_energy;
+        }
     },
     mounted: function () {
         this.cool_down_rec({name: 'operating'});
@@ -268,36 +178,16 @@ export default {
         if (this.title)
             document.title = this.title;
 
-        this.show_profile_type(localStorage.profile_type);
         this.get_opposite_profile();
     },
     methods: {
         ...mapActions([
             'load_my_profile',
-            'cool_down_rec'
+            'cool_down_rec',
+            'play_scene'
         ]),
         show_profile_type: function (profile_type) {
-            switch (profile_type) {
-                case 'details':
-                    this.details();
-                    break;
-                case 'comparison':
-                    this.comparison();
-                    break;
-                default:
-                    this.details();
-                    break;
-            }
-        },
-        get_profile_next_type: function () {
-            switch (localStorage.profile_type) {
-                case 'details':
-                    return 'comparison';
-                case 'comparison':
-                    return 'details';
-                default:
-                    return 'comparison';
-            }
+            this.profile_type = localStorage.profile_type = profile_type;
         },
         get_opposite_profile: function () {
             const url = `${this.api_prefix}/profile/${this.$route.params.name}`;
@@ -314,20 +204,6 @@ export default {
                     }
                 })
         },
-        switch_show: function () {
-            let next_type = this.get_profile_next_type();
-            this.show_profile_type(next_type);
-        },
-        details: function () {
-            this.next_name = '查看能力比對';
-
-            this.profile_type = localStorage.profile_type = 'details';
-        },
-        comparison: function () {
-            this.next_name = '顯示詳細資料';
-
-            this.profile_type = localStorage.profile_type = 'comparison';
-        },
         operating: function (type) {
             if ((type === 'send-blade' || type === 'defame') && this.teetee_info.teetee_name === this.$route.params.name)
                 return;
@@ -337,12 +213,33 @@ export default {
             const url = `${this.api_prefix}/operating`;
             this.operating_ban.status = true;
 
+            const frame = this.frame && this.can_frame && (type === 'send-blade' || type === 'defame');
+
             axios.post(url, {
                 opposite_name: this.$route.params.name,
                 operating_type: type,
+                ...(frame ? {frame, frame_nickname: this.frame_nickname} : {})
             }).then((res) => {
                 if (res.status) {
                     this.cool_down_rec({name: 'operating', time: res.operating_time});
+
+                    // 對方的目前生命值不公開，不列入變化
+                    const {current_vitality, ...opposite_ability} = res.ability.opposite;
+
+                    this.play_scene({
+                        name: type,
+                        changes: [
+                            ...ability_changes(this.self_profile, res.ability.self),
+                            ...ability_changes(this.opposite_profile, opposite_ability, '對方')
+                        ]
+                    });
+                    if (frame) {
+                        this.play_scene({name: 'frame'});
+                        this.frame = false;
+                        this.frame_nickname = '';
+                    }
+                    if (res.ability.opposite.graduate)
+                        this.play_scene({name: 'graduate'});
 
                     Object.keys(res.ability.opposite).forEach((key) => {
                         this.opposite_profile[key] = res.ability.opposite[key];
@@ -353,7 +250,10 @@ export default {
 
                     this.information_list.push(res.information);
                 }
-            }).catch(() => {
+            }).catch((res) => {
+                if (frame && res && res.data)
+                    Swal.fire({title: '沒有成功', text: res.data.message, icon: 'error'});
+
                 this.load_my_profile().then(() => {
                     this.cool_down_rec({name: 'operating'});
                 });
@@ -368,9 +268,146 @@ export default {
 }
 </script>
 
-<style scoped>
-button.btn.btn-bottom {
+<style scoped lang="scss">
+// 手機：操作按鈕排在能力前面，不用捲動就能按到
+@media (max-width: 767px) {
+    .page-body {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .section:first-of-type {
+        order: -1;
+        margin: 0 0 20px;
+    }
+}
+
+.hero-like {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin: 0;
+}
+
+.tabs {
+    max-width: 300px;
     margin-bottom: 12px;
-    margin-right: 3px;
+}
+
+.stats {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+
+    > div {
+        grid-column: span 2;
+
+        &:nth-child(-n + 2) {
+            grid-column: span 3;
+        }
+    }
+
+    @media (min-width: 768px) {
+        > div, > div:nth-child(-n + 2) {
+            grid-column: auto;
+        }
+
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+.compare-head, .compare-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 6px 12px;
+    align-items: baseline;
+    font-variant-numeric: tabular-nums;
+
+    > span:last-of-type {
+        grid-column: 3;
+        text-align: right;
+    }
+}
+
+.compare-head {
+    color: var(--number);
+    font-size: 18px;
+}
+
+.compare-row {
+    margin-top: 12px;
+    font-size: 18px;
+
+    .name {
+        color: var(--muted);
+        font-size: 15px;
+    }
+}
+
+.bars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-column: 1 / -1;
+    gap: 4px;
+
+    i {
+        justify-self: end;
+        min-width: 4px;
+        height: 10px;
+        border-radius: 5px;
+        background: var(--pink);
+    }
+
+    .is-theirs {
+        justify-self: start;
+        background: #9d84e0;
+    }
+}
+
+.after {
+    margin: 10px 0 0;
+}
+
+.frame-up {
+    margin-top: 12px;
+
+    .note {
+        margin: 0;
+    }
+
+    .input + .note {
+        margin-top: 10px;
+    }
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.4;
+    cursor: pointer;
+
+    input {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        accent-color: #e8548a;
+    }
+}
+
+.information {
+    margin: 0;
+    padding-left: 40px;
+
+    li {
+        padding: 4px 0;
+    }
+
+    // 伺服器傳來的暱稱是帶有固定顏色的 div
+    ::v-deep div {
+        display: inline;
+        padding: 0 4px !important;
+        color: var(--number) !important;
+    }
 }
 </style>

@@ -1,0 +1,340 @@
+// 手機：上方標題列、下方選單
+// 平板：選單移到左側
+// 電腦：右側再加上固定的聊天室
+
+$side-width: 208px;
+$chat-width: 300px;
+$top-height: 54px;
+$nav-height: 64px;
+
+.app {
+    padding-bottom: $nav-height;
+    padding-bottom: calc(#{$nav-height} + env(safe-area-inset-bottom));
+
+    @media (min-width: 768px) {
+        display: grid;
+        grid-template-columns: $side-width minmax(0, 1fr);
+        align-items: start;
+        padding-bottom: 0;
+    }
+
+    @media (min-width: 1100px) {
+        grid-template-columns: $side-width minmax(0, 1fr) $chat-width;
+    }
+}
+
+.app-side {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: $top-height;
+    box-sizing: border-box;
+    padding: 0 8px 0 16px;
+    background: var(--side);
+
+    @media (min-width: 768px) {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        height: 100vh;
+        padding: 20px 14px 16px;
+        overflow-y: auto;
+    }
+}
+
+.app-brand {
+    color: var(--number);
+    font-size: 23px;
+    line-height: 1.3;
+    user-select: none;
+
+    &:hover {
+        text-decoration: none;
+    }
+
+    @media (min-width: 768px) {
+        padding: 0 14px;
+        margin-bottom: 18px;
+        font-size: 25px;
+    }
+}
+
+.app-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    box-sizing: border-box;
+    height: $nav-height;
+    height: calc(#{$nav-height} + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--side);
+    box-shadow: 0 -1px 0 var(--line);
+
+    a {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.2;
+        text-decoration: none;
+
+        &.active {
+            color: var(--number);
+        }
+
+        &:focus-visible {
+            outline-offset: -4px;
+        }
+    }
+
+    .long {
+        display: none;
+    }
+
+    .count {
+        position: absolute;
+        top: 4px;
+        left: 50%;
+        margin-left: 6px;
+    }
+
+    @media (min-width: 768px) {
+        position: static;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        height: auto;
+        padding: 0;
+        background: none;
+        box-shadow: none;
+
+        a {
+            flex: none;
+            flex-direction: row;
+            justify-content: flex-start;
+            gap: 12px;
+            height: 48px;
+            padding: 0 14px;
+            border-radius: 16px;
+            color: var(--text);
+            font-size: 17px;
+
+            &:hover {
+                background: var(--card);
+            }
+
+            &.active {
+                background: var(--butter);
+                color: var(--ink);
+            }
+
+            &:focus-visible {
+                outline-offset: 2px;
+            }
+        }
+
+        .long {
+            display: inline;
+        }
+
+        .short {
+            display: none;
+        }
+
+        .count {
+            position: static;
+            margin: 0 0 0 auto;
+        }
+    }
+
+    // 聊天室已固定在右側，不需要另外的入口
+    @media (min-width: 1100px) {
+        .to-chat {
+            display: none;
+        }
+    }
+}
+
+.app-account {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    .who {
+        display: none;
+    }
+
+    @media (min-width: 768px) {
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: auto;
+        padding: 16px 6px 0;
+
+        .who {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1 0 100%;
+            min-width: 0;
+        }
+
+        .who span {
+            overflow: hidden;
+            font-size: 15px;
+            line-height: 1.3;
+            text-overflow: ellipsis;
+        }
+
+        .avatar {
+            flex: none;
+            width: 42px;
+            border-radius: 12px;
+        }
+    }
+}
+
+.account-menu {
+    position: absolute;
+    top: 48px;
+    right: 0;
+    z-index: 1;
+    width: 180px;
+    padding: 6px;
+    border-radius: 18px;
+    background: var(--card);
+    box-shadow: 0 12px 30px rgba(20, 12, 45, .35);
+
+    a, button {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        color: var(--text);
+        font-size: 16px;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+
+        &:hover {
+            background: var(--raised);
+        }
+    }
+
+    @media (min-width: 768px) {
+        top: auto;
+        right: auto;
+        bottom: 52px;
+        left: 0;
+    }
+}
+
+.app-main {
+    min-width: 0;
+}
+
+.app-chat {
+    display: none;
+    box-sizing: border-box;
+    padding: 20px 16px 16px;
+    background: var(--aside);
+
+    @media (min-width: 1100px) {
+        position: sticky;
+        top: 0;
+        display: flex;
+        height: 100vh;
+    }
+}
+
+// 聊天室頁面：同一個聊天室改為佔滿主畫面
+.app.is-chat {
+    .app-main {
+        display: none;
+    }
+
+    .app-chat {
+        display: flex;
+        height: calc(100vh - #{$top-height + $nav-height});
+        height: calc(100dvh - #{$top-height + $nav-height} - env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 768px) {
+        .app-chat {
+            grid-column: 2 / -1;
+            height: 100vh;
+        }
+    }
+}
+
+// 放在不會蓋住分頁與按鈕的位置：手機蓋住標題列、平板靠下、電腦版在聊天室上方
+.app-news {
+    position: fixed;
+    top: 6px;
+    left: 50%;
+    z-index: 1040;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 560px;
+    padding: 12px 20px;
+    transform: translateX(-50%);
+    border: 0;
+    border-radius: 18px;
+    background: #ffb0c8;
+    color: var(--ink);
+    box-shadow: 0 10px 28px rgba(20, 12, 45, .4);
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: center;
+    cursor: pointer;
+
+    &.is-success {
+        background: #86e3c8;
+    }
+
+    @media (max-width: 599px) {
+        max-width: calc(100vw - 24px);
+    }
+
+    @media (min-width: 768px) {
+        top: auto;
+        bottom: 20px;
+    }
+
+    @media (min-width: 1100px) {
+        top: 56px;
+        right: 12px;
+        bottom: auto;
+        left: auto;
+        width: 276px;
+        transform: none;
+    }
+}
+
+.news-enter-active, .news-leave-active {
+    transition: opacity .25s ease;
+}
+
+.news-enter, .news-leave-to {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .news-enter-active, .news-leave-active, .button, .action {
+        transition: none;
+    }
+}

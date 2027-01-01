@@ -1,68 +1,37 @@
 <template>
-    <div class="container" style="color: var(--form-control-color)" v-on:keyup.enter="update_password">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card" style="background-color: var(--form-control-bg-color)">
-                    <div class="card-header">修改密碼</div>
-
-                    <div class="card-body">
-                        <div class="form-group row">
-                            <label class="col-md-3 col-form-label text-md-right">舊密碼</label>
-                            <div class="col-md-8">
-                                <input type="password" class="form-control" style="width: 100%" autocomplete="off" maxlength="32"
-                                       required autofocus
-                                       :class="disabled_class(old_password_disabled)"
-                                       v-model="old_password"
-                                       v-on:input="ban_update_password" :type="pw_toggle(old_password_show).type"
-                                />
-                            </div>
-                            <PasswordToggleButton
-                                v-on:pw_toggle_event="old_password_toggle_button"
-                                :id_name="'old_password_toggle_button'"
-                            />
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-md-3 col-form-label text-md-right">新密碼</label>
-                            <div class="col-md-8">
-                                <input type="password" class="form-control" style="width: 100%" autocomplete="off" maxlength="32"
-                                       required autofocus
-                                       :class="disabled_class(new_password_disabled)"
-                                       v-model="new_password"
-                                       v-on:input="ban_update_password" :type="pw_toggle(new_password_show).type"
-                                />
-                                <div style="font-size: 12px;margin: 4px 8px;">請介於8到32字元之間</div>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-md-3 col-form-label text-md-right">確認新密碼</label>
-                            <div class="col-md-8">
-                                <input type="password" class="form-control" style="width: 100%" autocomplete="off" maxlength="32"
-                                       required autofocus
-                                       :class="disabled_class(new_password_disabled)"
-                                       v-model="new_password_confirmation"
-                                       v-on:input="ban_update_password" :type="pw_toggle(new_password_show).type">
-                            </div>
-                            <PasswordToggleButton
-                                v-on:pw_toggle_event="new_password_toggle_button"
-                                :id_name="'new_password_toggle_button'"
-                            />
-                        </div>
-                        <button type="button" disabled class="btn btn-primary btn-block"
-                                :class="{ 'btn-loading':updating }"
-                                style="margin: 0 0;" v-on:click="update_password"
-                                :disabled="update_password_disabled">修改
-                        </button>
-                    </div>
-
-                    <CardFooter :type="'alert-danger'" />
+    <div class="page-body">
+        <FormCard title="修改密碼" v-on:keyup.enter.native="update_password">
+            <div class="field">
+                <label for="old_password">舊密碼</label>
+                <div class="field-row">
+                    <input id="old_password" class="input" placeholder=" " autocomplete="current-password" maxlength="32" :class="disabled_class(old_password_disabled)" :type="pw_toggle(old_password_show).type"
+                           v-model="old_password" v-on:input="ban_update_password"/>
+                    <PasswordToggleButton v-on:pw_toggle_event="old_password_toggle_button"/>
                 </div>
             </div>
-        </div>
+            <div class="field">
+                <label for="new_password">新密碼</label>
+                <div class="field-row">
+                    <input id="new_password" class="input" placeholder=" " autocomplete="new-password" maxlength="32" :class="disabled_class(new_password_disabled)" :type="pw_toggle(new_password_show).type"
+                           v-model="new_password" v-on:input="ban_update_password"/>
+                    <PasswordToggleButton v-on:pw_toggle_event="new_password_toggle_button"/>
+                </div>
+                <small>8 到 32 個字元，不能和舊密碼相同</small>
+            </div>
+            <div class="field">
+                <label for="new_password_confirmation">再輸入一次新密碼</label>
+                <input id="new_password_confirmation" class="input" placeholder=" " autocomplete="new-password" maxlength="32" :class="disabled_class(new_password_disabled)" :type="pw_toggle(new_password_show).type"
+                           v-model="new_password_confirmation" v-on:input="ban_update_password"/>
+            </div>
+            <button type="button" class="button is-block" :class="{'btn-loading': updating}" :disabled="update_password_disabled"
+                    v-on:click="update_password">修改
+            </button>
+        </FormCard>
     </div>
 </template>
 
 <script>
-import CardFooter from "~/components/CardFooter";
+import FormCard from "~/components/FormCard";
 import PasswordToggleButton from "~/components/PasswordToggleButton";
 
 import {mapGetters, mapState} from "vuex";
@@ -82,7 +51,7 @@ export default {
         }
     },
     components: {
-        CardFooter,
+        FormCard,
         PasswordToggleButton
     },
     computed: {

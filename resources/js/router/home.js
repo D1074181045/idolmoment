@@ -5,12 +5,15 @@ import index from '~/pages/home/index.vue';
 import active_idol from '~/pages/home/active-idol.vue';
 import profile from '~/pages/home/profile.vue';
 import rebirth from '~/pages/home/rebirth.vue';
-import chatroom from '~/pages/home/chatroom.vue';
+import casebook from '~/pages/home/casebook.vue';
 import create_profile from '~/pages/home/create-profile.vue';
 import update_password from '~/pages/home/update-password.vue';
 import send from '~/pages/auth/verification/send.vue';
 
 Vue.use(Router);
+
+// 聊天室固定在版面上（ChatRoom.vue），進入此頁時只改變版面
+const chatroom = {render: (h) => h('div')};
 
 const routes = [
     {
@@ -27,7 +30,7 @@ const routes = [
         component: active_idol,
         name: 'active-idol',
         meta: {
-            title: '活耀偶像 - 偶像時刻',
+            title: '活躍偶像 - 偶像時刻',
             KeepAlive: true
         }
     },
@@ -50,12 +53,20 @@ const routes = [
         }
     },
     {
+        path: '/casebook',
+        component: casebook,
+        name: 'casebook',
+        meta: {
+            title: '案件簿 - 偶像時刻',
+            KeepAlive: true
+        }
+    },
+    {
         path: '/chatroom',
         component: chatroom,
         name: 'chatroom',
         meta: {
-            title: '聊天室 - 偶像時刻',
-            KeepAlive: true
+            title: '聊天室 - 偶像時刻'
         }
     },
     {
