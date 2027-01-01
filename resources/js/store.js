@@ -38,6 +38,7 @@ const store = new Vuex.Store({
         profile: null,
         cool_down: null,
         teetee_info: null,
+        open_cases: 0,
         personal_profile_status: false,
         api_prefix: '/api',
         prompt_count: 0,
@@ -79,6 +80,7 @@ const store = new Vuex.Store({
                 state.cool_down = res.cool_down;
                 state.profile = res.profile;
                 state.teetee_info = res.teetee_info;
+                state.open_cases = res.open_cases;
             }
         }
     },

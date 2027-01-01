@@ -259,6 +259,15 @@ $overshoot: cubic-bezier(.3, 1.6, .5, 1);
 @include sc(reborn, 1.1s, 1, ease-out) { animation-delay: .4s; }
 @keyframes sc-reborn { from { transform: translateY(-150px) scale(.1) rotate(-540deg); } 75% { transform: translateY(6px) scale(1.1); } }
 
+// 黑影退去，露出真面目（原始狀態就是已揭曉）
+.scene-stage .sc-unmask { opacity: 0; }
+@include sc(unmask, 1.3s, 1, ease-in);
+@keyframes sc-unmask { from, 85% { opacity: 1; } }
+
+// 閃光燈
+@include sc(camera, 1.35s, infinite, ease-out);
+@keyframes sc-camera { 0% { transform: scale(0); opacity: 1; } 15% { transform: scale(1.6); opacity: 1; } 40%, 100% { transform: scale(.4); opacity: 0; } }
+
 @include sc(burst, .7s, 1, ease-out);
 @keyframes sc-burst { from { transform: scale(0) rotate(-60deg); } }
 

@@ -6,9 +6,11 @@ use App\Events\ChatRoomEvent;
 use App\Events\PromptEvent;
 use App\Events\UnlockCharacterEvent;
 use App\Http\Controllers\Controller;
+use App\Investigation\Detective;
 use App\PlayAbilityOperation\Activity;
 use App\PlayAbilityOperation\Cooperation;
 use App\PlayAbilityOperation\Operating;
+use App\Models\CaseFile;
 use App\Models\ChatRoom;
 use App\Models\GameInfo;
 use App\Models\GameCharacter;
@@ -128,9 +130,10 @@ class HomeController extends Controller
      * 偶像操作(to 對方)
      *
      * @param Request $request
+     * @param Detective $detective
      * @return JsonResponse
      */
-    public function operating(Request $request)
+    public function operating(Request $request, Detective $detective)
     {
         $self_game_info = $request->user()->GameInfo;
         $cool_down = $self_game_info->CoolDown;
@@ -174,6 +177,7 @@ class HomeController extends Controller
         $self_teetee_name = $this->teetee_info($self_game_info)['teetee_name'];
         $operating = new Operating($opposite_game_info, $self_game_info);
         $operating_type = $request->post('operating_type');
+        $opposite_before = $opposite_game_info->only(Detective::LOSS_KEYS);
 
         switch ($operating_type) {
             case 'send-blade':
@@ -221,6 +225,10 @@ class HomeController extends Controller
         $this->ability_upgrade_unlock_character($opposite_game_info, 'opposite');
 
         unset($operating);
+
+        if (in_array($operating_type, ['send-blade', 'defame'], true)) {
+            $detective->record($opposite_game_info, $self_game_info, $operating_type, $opposite_before);
+        }
 
         // 存檔後才通知對方，避免對方重新載入時拿到舊資料
         event(new PromptEvent($this->opposite_channel, $prompt[0], $prompt[1], $operating_type));
@@ -638,7 +646,7 @@ class HomeController extends Controller
 
         $self_game_info = $user->GameInfo()
             ->select('name', 'nickname', 'charm', 'max_vitality', 'current_vitality', 'energy', 'graduate',
-                'popularity', 'rebirth_counter', 'reputation', 'resistance', 'signature', 'teetee', 'use_character')
+                'popularity', 'rebirth_counter', 'reputation', 'resistance', 'signature', 'teetee', 'use_character', 'black_fan_until')
             ->with(['GameCharacter' => function ($query) {
                 $query->select('tc_name', 'en_name', 'img_file_name');
             }])->first();
@@ -654,6 +662,7 @@ class HomeController extends Controller
 
         $like_num = $self_game_info->LikeTypeNum('like');
         $dislike_num = $self_game_info->LikeTypeNum('dislike');
+        $open_cases = CaseFile::query()->open()->where('victim', $name)->count();
 
         $this->UserNameEncrypt($self_game_info);
 
@@ -666,6 +675,7 @@ class HomeController extends Controller
             'dislike_num' => $dislike_num,
             'profile' => $self_game_info,
             'teetee_info' => $teetee_info,
+            'open_cases' => $open_cases,
             'cool_down' => $self_cool_down,
         ]);
     }
@@ -691,7 +701,7 @@ class HomeController extends Controller
                 $query->select('tc_name', 'en_name', 'img_file_name');
             }])->findOrFail($opposite_name, [
                 'name', 'nickname', 'charm', 'max_vitality', 'energy', 'graduate', 'popularity',
-                'rebirth_counter', 'reputation', 'resistance', 'signature', 'teetee', 'use_character'
+                'rebirth_counter', 'reputation', 'resistance', 'signature', 'teetee', 'use_character', 'black_fan_until'
             ]);
 
         $like_selectedType = $opposite_game_info->SelectedLikeType($request->user()->name);

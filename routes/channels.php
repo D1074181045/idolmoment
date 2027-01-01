@@ -25,3 +25,7 @@ Broadcast::channel('unlock-character-channel-{name}', function ($user, $name) {
 Broadcast::channel('danger-channel-{name}', function ($user, $name) {
     return UserNameCrypto::UserNameEncrypt2($user->name . '|' . $user->logged_at) === $name;
 });
+
+Broadcast::channel('news-channel', function ($user) {
+    return !is_null($user);
+});

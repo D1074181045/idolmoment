@@ -6,7 +6,7 @@
                 <tbody>
                 <tr>
                     <th class="table-active">暱稱</th>
-                    <td>{{ profile.nickname }}</td>
+                    <td>{{ profile.nickname }} <BlackFan v-if="profile.black_fan"/></td>
                     <td rowspan="2" style="width: 80px;">
                         <Avatar
                             :class_name="'img-big'"
@@ -156,6 +156,7 @@ import {msg} from '~/styles';
 import {mapState, mapGetters, mapActions} from "vuex";
 import Avatar from "~/components/Avatar";
 import Like from "~/components/Like";
+import BlackFan from "~/components/BlackFan";
 import AbilityPrevOrNext from "~/components/AbilityPrevOrNext";
 import SceneIcon from "~/components/scene/SceneIcon";
 import {signature_re, teetee_re} from "~/regex";
@@ -188,6 +189,7 @@ export default {
         Avatar,
         Like,
         AbilityPrevOrNext,
+        BlackFan,
         SceneIcon
     },
     computed: {

@@ -20,6 +20,11 @@
                     <router-link class="nav-link" :to="{ name: 'rebirth' }" exact>偶像轉生</router-link>
                 </li>
                 <li class="nav-item">
+                    <router-link class="nav-link" :to="{ name: 'casebook' }" exact>案件簿
+                        <span class="badge badge-danger" v-if="this.open_cases" v-text="this.open_cases"></span>
+                    </router-link>
+                </li>
+                <li class="nav-item">
                     <router-link class="nav-link" :to="{ name: 'chatroom' }" exact>聊天室</router-link>
                 </li>
             </ul>

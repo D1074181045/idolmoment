@@ -12,7 +12,7 @@
                     <tbody>
                     <tr>
                         <th class="table-active">暱稱</th>
-                        <td>{{ opposite_profile.nickname }}</td>
+                        <td>{{ opposite_profile.nickname }} <BlackFan v-if="opposite_profile.black_fan"/></td>
                         <td rowspan="2" style="width: 80px;">
                             <Avatar
                                 :class_name="'img-big'"
@@ -188,6 +188,7 @@
                 </div>
             </div>
             <div v-else>
+                <p style="font-size: 14px;margin-top: 10px;margin-bottom: 0;">寄刀片和抹黑會留下線索，被對方揪出來會名聲大跌。</p>
                 <msg v-if="operating_ban.time">
                     剩餘時間：{{ operating_ban.time }}
                 </msg>
@@ -226,6 +227,7 @@
 import {msg} from '~/styles';
 import {mapActions, mapGetters, mapState} from "vuex";
 import Avatar from "~/components/Avatar";
+import BlackFan from "~/components/BlackFan";
 import Like from "~/components/Like";
 import SceneIcon from "~/components/scene/SceneIcon";
 import {ability_changes} from "~/scenes";
@@ -247,6 +249,7 @@ export default {
     components: {
         msg,
         Avatar,
+        BlackFan,
         Like,
         SceneIcon
     },

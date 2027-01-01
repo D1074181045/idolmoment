@@ -21,8 +21,25 @@ class GameInfo extends Model
     protected $fillable = [
         'name', 'nickname', 'use_character', 'popularity', 'reputation',
         'max_vitality', 'current_vitality', 'energy', 'resistance', 'charm',
-        'rebirth_counter', 'graduate', 'signature', 'teetee'
+        'rebirth_counter', 'graduate', 'signature', 'teetee', 'black_fan_until'
     ];
+
+    protected $casts = [
+        'black_fan_until' => 'datetime'
+    ];
+
+    protected $hidden = ['black_fan_until'];
+
+    protected $appends = ['black_fan'];
+
+    /**
+     * 是否掛著「黑粉」稱號
+     *
+     * @return bool
+     */
+    public function getBlackFanAttribute() {
+        return $this->black_fan_until !== null && $this->black_fan_until->isFuture();
+    }
 
     /**
      * 該遊戲資料的使用者
@@ -143,7 +160,7 @@ class GameInfo extends Model
     public function scopeActiveIdol($query, $user_popularity) {
         $query->join('game_characters', 'game_info.use_character', '=', 'game_characters.en_name')
             ->where('popularity' , '<=', $user_popularity)
-            ->select('name', 'use_character', 'img_file_name', 'popularity', 'reputation', 'nickname', 'signature', 'tc_name', 'graduate')
+            ->select('name', 'use_character', 'img_file_name', 'popularity', 'reputation', 'nickname', 'signature', 'tc_name', 'graduate', 'black_fan_until')
             ->orderby('popularity', 'DESC');
     }
 
@@ -156,7 +173,7 @@ class GameInfo extends Model
     public function scopeSearchName($query, string $nickname) {
         $query->join('game_characters', 'game_info.use_character', '=', 'game_characters.en_name')
             ->where('nickname' , '=', $nickname)
-            ->select('name', 'use_character', 'img_file_name', 'popularity', 'reputation', 'nickname', 'signature', 'tc_name', 'graduate')
+            ->select('name', 'use_character', 'img_file_name', 'popularity', 'reputation', 'nickname', 'signature', 'tc_name', 'graduate', 'black_fan_until')
             ->orderby('popularity', 'DESC');
     }
 

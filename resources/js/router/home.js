@@ -5,6 +5,7 @@ import index from '~/pages/home/index.vue';
 import active_idol from '~/pages/home/active-idol.vue';
 import profile from '~/pages/home/profile.vue';
 import rebirth from '~/pages/home/rebirth.vue';
+import casebook from '~/pages/home/casebook.vue';
 import chatroom from '~/pages/home/chatroom.vue';
 import create_profile from '~/pages/home/create-profile.vue';
 import update_password from '~/pages/home/update-password.vue';
@@ -46,6 +47,15 @@ const routes = [
         name: 'rebirth',
         meta: {
             title: '偶像轉生 - 偶像時刻',
+            KeepAlive: true
+        }
+    },
+    {
+        path: '/casebook',
+        component: casebook,
+        name: 'casebook',
+        meta: {
+            title: '案件簿 - 偶像時刻',
             KeepAlive: true
         }
     },

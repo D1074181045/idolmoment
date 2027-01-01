@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\CaseController;
 use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -39,6 +40,8 @@ Route::middleware(['refresh.token'])->group(function(){
     Route::get('change-page', [HomeController::class, 'change_page']);
     Route::post('create-message', [HomeController::class, 'create_message']);
     Route::post('like', [HomeController::class, 'like']);
+    Route::get('cases', [CaseController::class, 'index']);
+    Route::post('cases/{id}/accuse', [CaseController::class, 'accuse'])->whereNumber('id');
     Route::post('email/send', [VerificationController::class, 'send']);
 });
 

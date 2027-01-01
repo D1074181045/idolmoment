@@ -84,7 +84,8 @@ try {
         },
         store,
         computed: mapState([
-            "personal_profile_status"
+            "personal_profile_status",
+            "open_cases"
         ]),
         data: function () {
             return {
@@ -197,13 +198,26 @@ try {
                     });
                 }
 
+                const show_prompt = ({type, message}) => {
+                    if (this.clear_prompt_msg) clearTimeout(this.clear_prompt_msg);
+
+                    this.prompt_type = type;
+                    this.prompt_msg = message;
+
+                    this.clear_prompt_msg = setTimeout(() => {
+                        this.prompt_msg = null;
+                    }, 10000);
+                }
+
+                Echo.private('news-channel')
+                    .listen('.news-event', (data) => {
+                        show_prompt(data);
+                    });
+
                 const danger_event = (data) => {
                     console.log('[緊急事件]', {type: data.type, message: data.message});
                     if (data.message) {
-                        if (this.clear_prompt_msg) clearTimeout(this.clear_prompt_msg);
-
-                        this.prompt_type = data.type;
-                        this.prompt_msg = data.message;
+                        show_prompt(data);
 
                         const before = {...store.state.profile};
                         const scene_name = `received-${data.action}`;
@@ -220,10 +234,6 @@ try {
                                     store.dispatch('play_scene', {name: 'received-graduate'});
                             }
                         });
-
-                        this.clear_prompt_msg = setTimeout(() => {
-                            this.prompt_msg = null;
-                        }, 10000);
                     }
                 }
             }

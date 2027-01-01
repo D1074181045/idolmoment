@@ -15,6 +15,7 @@ import Unlock from '~/components/scene/acts/Unlock';
 import Signature from '~/components/scene/acts/Signature';
 import Teetee from '~/components/scene/acts/Teetee';
 import Debut from '~/components/scene/acts/Debut';
+import PressConference from '~/components/scene/acts/PressConference';
 
 /**
  * 每個功能對應的小劇場
@@ -46,12 +47,18 @@ export const scenes = {
     'graduate': {act: Graduate, backdrop: 'stage', title: '畢業', text: '對方鞠了最後一個躬，布幕落下', closing: true},
 
     // 被其他偶像操作
-    'received-send-blade': {act: SendBlade, backdrop: 'storm', title: '收到刀片', text: '是誰寄來的？', props: {received: true}},
-    'received-defame': {act: Defame, backdrop: 'storm', title: '被抹黑了', text: '是誰放出的消息？', props: {received: true}},
+    'received-send-blade': {act: SendBlade, backdrop: 'storm', title: '收到刀片', text: '是誰寄來的？到案件簿找線索', props: {received: true}},
+    'received-defame': {act: Defame, backdrop: 'storm', title: '被抹黑了', text: '是誰放出的消息？到案件簿找線索', props: {received: true}},
     'received-endorse': {act: Endorse, backdrop: 'stage', title: '受到聲援', text: '有人在為你應援', props: {received: true}},
     'received-donate': {act: Donate, backdrop: 'stage', title: '收到斗內', text: '有人送來了一份禮物', props: {received: true}},
 
     'received-graduate': {act: Graduate, backdrop: 'stage', title: '畢業', text: '謝謝大家一路以來的支持', props: {kind: 'star'}, closing: true},
+
+    // 炎上搜查線
+    'case-solved': {act: PressConference, backdrop: 'stage', title: '破案', text: '真兇現形，全場譁然'},
+    'case-wrong': {act: PressConference, backdrop: 'stage', title: '指認錯誤', text: '抓錯人了，真兇還在某處偷笑', props: {solved: false}},
+    'received-caught': {act: PressConference, backdrop: 'stage', title: '被揪出來了', text: '未來一天都會掛著「黑粉」稱號', props: {received: true}},
+    'received-framed': {act: PressConference, backdrop: 'stage', title: '被冤枉了', text: '大家都很同情你', props: {received: true, solved: false}},
 
     // 其他
     'debut': {act: Debut, backdrop: 'stage', title: '出道', text: '布幕拉開，屬於你的時刻開始了'},

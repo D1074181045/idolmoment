@@ -67,7 +67,7 @@
                 <td>{{ NumberFormat(idol.reputation, 'zh-TW') }}</td>
                 <td style="padding: 0;height: 50px;width: 50%;">
                     <div style="height: 100%;">
-                        <div style="padding: 4px 8px;">{{ idol.nickname }}</div>
+                        <div style="padding: 4px 8px;">{{ idol.nickname }} <BlackFan v-if="idol.black_fan"/></div>
                         <div style="border-top: 1px solid var(--border-color);padding: 4px 8px;">{{ idol.signature }}</div>
                     </div>
                 </td>
@@ -101,6 +101,7 @@
 import {mapState, mapGetters} from "vuex";
 
 import Avatar from "~/components/Avatar";
+import BlackFan from "~/components/BlackFan";
 
 export default {
     data: function () {
@@ -133,7 +134,8 @@ export default {
         ]),
     },
     components: {
-        Avatar
+        Avatar,
+        BlackFan
     },
     activated: function () {
         if (this.reload()) {
