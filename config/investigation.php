@@ -17,6 +17,13 @@ return [
     'wrong_reputation' => 2000,
     'framed_popularity' => 8000,
 
+    // 嫁禍：偽造一條線索要花費的精力、被揪出來時額外失去的名聲
+    'frame_energy' => 200,
+    'frame_reputation' => 2000,
+
+    // 貼貼作證後，破案時獲得的名聲
+    'assist_reputation' => 500,
+
     // 同一組「指認者與被指認者」多久內只發一次名聲／人氣獎勵（小時），避免串通互刷
     'reward_interval' => 24
 ];

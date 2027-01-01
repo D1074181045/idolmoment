@@ -58,4 +58,31 @@ class ClueGeneratorTest extends TestCase
 
         $this->assertNull((new ClueGenerator())->generate(['a' => $same, 'b' => $same], 'a'));
     }
+
+    public function testForgedClueFitsTheTargetButNotTheCulprit()
+    {
+        $generator = new ClueGenerator();
+
+        for ($round = 0; $round < 200; $round++) {
+            $real = $generator->generate($this->suspects(), 'a');
+            $fake = $generator->forge($this->suspects(), 'a', 'd', [$real]);
+
+            $this->assertTrue($fake['fake']);
+            $this->assertContains('d', $fake['matches']);
+            $this->assertNotContains('a', $fake['matches']);
+            $this->assertNotSame($real['type'], $fake['type']);
+
+            // 有假線索之後，仍能產生符合真兇的真線索
+            $next = $generator->generate($this->suspects(), 'a', [$fake]);
+            $this->assertContains('a', $next['matches']);
+            $this->assertArrayNotHasKey('fake', $next);
+        }
+    }
+
+    public function testCannotForgeWhenTargetLooksLikeTheCulprit()
+    {
+        $same = $this->suspect(1, '一樣');
+
+        $this->assertNull((new ClueGenerator())->forge(['a' => $same, 'b' => $same], 'a', 'b'));
+    }
 }

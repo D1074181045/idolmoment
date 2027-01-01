@@ -71,11 +71,34 @@ class InvestigationTest extends TestCase
 
     private function attack($from = 'culprit', $type = 'defame', $to = 'victim')
     {
+        return $this->operate($from, $type, $to)->assertOk();
+    }
+
+    private function operate($from, $type, $to, $data = [])
+    {
         CoolDown::query()->where('name', $from)->update(['operating' => null]);
 
         return $this->request_as($from, 'POST', 'operating', [
             'opposite_name' => UserNameCrypto::UserNameEncrypt2($to), 'operating_type' => $type
-        ])->assertOk();
+        ] + $data);
+    }
+
+    private function frame($nickname = null)
+    {
+        return $this->operate('culprit', 'defame', 'victim', ['frame' => true, 'frame_nickname' => $nickname]);
+    }
+
+    private function pair($a, $b)
+    {
+        $a = GameInfo::query()->find($a);
+        $b = GameInfo::query()->find($b);
+        $a->update(['teetee' => $b->nickname]);
+        $b->update(['teetee' => $a->nickname]);
+    }
+
+    private function assist($name, CaseFile $case)
+    {
+        return $this->request_as($name, 'POST', "cases/$case->id/assist");
     }
 
     private function accuse($name, CaseFile $case)
@@ -116,7 +139,7 @@ class InvestigationTest extends TestCase
         $this->attack();
 
         $response = $this->request_as('victim', 'GET', 'cases')->assertOk()->assertJsonCount(6, 'cases.0.suspects');
-        $this->assertSame(['id', 'status', 'attacks', 'losses', 'clues', 'suspects', 'accused', 'expires_at', 'created_at'],
+        $this->assertSame(['id', 'status', 'victim', 'attacks', 'losses', 'clues', 'suspects', 'accused', 'assistant', 'cleared', 'expires_at', 'created_at'],
             array_keys($response->json('cases.0')));
         $this->assertSame(['text', 'hint'], array_keys($response->json('cases.0.clues.0')));
         $this->assertStringNotContainsString('culprit', $response->getContent());
@@ -213,5 +236,152 @@ class InvestigationTest extends TestCase
         $victim = GameInfo::query()->find('victim');
         $this->assertEquals(1, $victim->graduate);
         $this->assertSame(0, $victim->current_vitality);
+    }
+
+    public function testFramingReplacesTheClueAndCostsEnergy()
+    {
+        $energy = GameInfo::query()->find('culprit')->energy;
+
+        $this->frame('nick4')->assertOk()->assertJsonPath('ability.self.energy', $energy - 200);
+
+        $case = CaseFile::query()->first();
+        $this->assertSame($energy - 200, GameInfo::query()->find('culprit')->energy);
+        $this->assertSame('u3', $case->framed);
+        $this->assertCount(6, $case->suspects);
+        $this->assertContains('u3', $case->suspects);
+        $this->assertCount(1, $case->clues);
+        $this->assertContains('u3', $case->clues[0]['matches']);
+        $this->assertNotContains('culprit', $case->clues[0]['matches']);
+
+        // 每案只能嫁禍一次，而且失敗時不會發動攻擊
+        $popularity = GameInfo::query()->find('victim')->popularity;
+        $this->frame()->assertStatus(400);
+        $this->assertSame($popularity, GameInfo::query()->find('victim')->popularity);
+        $this->assertSame($energy - 200, GameInfo::query()->find('culprit')->energy);
+        $this->assertNull(CoolDown::query()->where('name', 'culprit')->value('operating'));
+
+        $this->attack();
+        $this->assertContains('culprit', $case->fresh()->clues[1]['matches']);
+    }
+
+    public function testRandomFramingAndExistingCase()
+    {
+        $this->attack();
+        $case = CaseFile::query()->first();
+        $outsider = GameInfo::query()->whereIn('name', ['u1', 'u2', 'u3', 'u4', 'u5', 'u6'])
+            ->whereNotIn('name', $case->suspects)->first();
+
+        $this->frame($outsider->nickname)->assertStatus(400);
+        $this->frame()->assertOk();
+
+        $case = $case->fresh();
+        $this->assertCount(2, $case->clues);
+        $this->assertContains($case->framed, $case->suspects);
+        $this->assertNotSame('culprit', $case->framed);
+    }
+
+    public function testRejectsInvalidFraming()
+    {
+        $this->pair('victim', 'u1');
+        GameInfo::query()->find('u2')->update(['graduate' => true]);
+
+        // 被害人、自己、被害人的貼貼、已畢業、不存在
+        foreach (['nick0', 'nick1', 'nick2', 'nick3', 'nobody'] as $nickname) {
+            $this->frame($nickname)->assertStatus(400);
+        }
+
+        GameInfo::query()->find('culprit')->update(['energy' => 200]);
+        $this->frame()->assertStatus(400);
+
+        $this->assertSame(0, CaseFile::query()->count());
+        $this->assertSame(100000, GameInfo::query()->find('victim')->popularity);
+
+        // 聲援與斗內不受嫁禍選項影響
+        $this->operate('culprit', 'endorse', 'victim', ['frame' => true])->assertOk();
+        $this->assertSame(200, GameInfo::query()->find('culprit')->energy);
+    }
+
+    public function testVictimCannotTellWhichClueIsForgedUntilSolved()
+    {
+        $this->frame('nick4');
+        $this->attack();
+        $case = CaseFile::query()->first();
+
+        $response = $this->request_as('victim', 'GET', 'cases');
+        $this->assertSame([['text', 'hint'], ['text', 'hint']], array_map('array_keys', $response->json('cases.0.clues')));
+        $this->assertArrayNotHasKey('framed', $response->json('cases.0'));
+
+        // 真兇看得到自己的犯案紀錄
+        $this->request_as('culprit', 'GET', 'cases')->assertJsonPath('crimes.0.framed', 'nick4')
+            ->assertJsonPath('crimes.0.clues.0.fake', true)->assertJsonPath('crimes.0.clues.1.fake', false)
+            ->assertJsonCount(5, 'crimes.0.suspects');
+
+        GameInfo::query()->find('culprit')->update(['reputation' => 9000]);
+        $this->accuse('culprit', $case)->assertOk();
+        $this->assertSame(4000, GameInfo::query()->find('culprit')->reputation);
+        $this->request_as('victim', 'GET', 'cases')->assertJsonPath('cases.0.clues.0.fake', true);
+        Event::assertDispatched(NewsEvent::class, fn ($event) => str_contains($event->message, 'nick4'));
+    }
+
+    public function testOnlyCulpritIsToldWhenFramingWorks()
+    {
+        $this->frame('nick4');
+        $this->accuse('u3', CaseFile::query()->first())->assertOk()->assertJson(['result' => 'wrong']);
+
+        Event::assertDispatched(PromptEvent::class, fn ($event) => $event->action === 'scapegoat');
+        $this->assertStringNotContainsString('fake', $this->request_as('victim', 'GET', 'cases')->getContent());
+    }
+
+    public function testTeeteeClearsAnInnocentSuspectOnce()
+    {
+        $this->pair('victim', 'u1');
+        $this->attack();
+        $case = CaseFile::query()->first();
+        Event::assertDispatched(PromptEvent::class, fn ($event) => $event->action === 'teetee-attacked');
+
+        $this->request_as('u1', 'GET', 'my-profile')->assertJson(['open_cases' => 1]);
+        $response = $this->request_as('u1', 'GET', 'cases')->assertJsonCount(1, 'teetee_cases')->assertJsonPath('teetee_cases.0.can_assist', true);
+        $this->assertStringNotContainsString('culprit', $response->getContent());
+
+        $this->assist('u1', $case)->assertOk();
+        $case = $case->fresh();
+        $this->assertSame('u1', $case->assistant);
+        $this->assertContains($case->cleared, $case->suspects);
+        $this->assertNotSame('culprit', $case->cleared);
+        Event::assertDispatched(PromptEvent::class, fn ($event) => $event->action === 'testified');
+
+        $this->assist('u1', $case)->assertStatus(400);
+        $this->request_as('u1', 'GET', 'my-profile')->assertJson(['open_cases' => 0]);
+
+        // 已排除的人不能再指認
+        $this->accuse($case->cleared, $case)->assertStatus(400);
+
+        $reputation = GameInfo::query()->find('u1')->reputation;
+        $this->accuse('culprit', $case)->assertOk();
+        $this->assertSame($reputation + 500, GameInfo::query()->find('u1')->reputation);
+        Event::assertDispatched(PromptEvent::class, fn ($event) => $event->action === 'assist-solved');
+    }
+
+    public function testOnlyMutualTeeteeOutsideTheCaseCanAssist()
+    {
+        $this->attack();
+        $case = CaseFile::query()->first();
+        $suspect = collect($case->suspects)->first(fn ($name) => $name !== 'culprit');
+
+        $this->assist('u1', $case)->assertStatus(400);
+
+        // 事後才和嫌疑人或真兇貼貼，也不能作證或看到案件
+        foreach ([$suspect, 'culprit'] as $name) {
+            $this->pair('victim', $name);
+            $this->assist($name, $case)->assertStatus(400);
+            $this->request_as($name, 'GET', 'cases')->assertJsonCount(0, 'teetee_cases');
+        }
+
+        // 只剩兩名嫌疑人時不能作證
+        $outsider = collect(['u1', 'u2', 'u3', 'u4', 'u5', 'u6'])->diff($case->suspects)->first();
+        $this->pair('victim', $outsider);
+        $case->update(['suspects' => ['culprit', $suspect]]);
+        $this->assist($outsider, $case)->assertStatus(400);
+        $this->assertNull($case->fresh()->cleared);
     }
 }

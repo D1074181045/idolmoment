@@ -39,6 +39,7 @@ const store = new Vuex.Store({
         cool_down: null,
         teetee_info: null,
         open_cases: 0,
+        frame_energy: 0,
         personal_profile_status: false,
         api_prefix: '/api',
         prompt_count: 0,
@@ -81,6 +82,7 @@ const store = new Vuex.Store({
                 state.profile = res.profile;
                 state.teetee_info = res.teetee_info;
                 state.open_cases = res.open_cases;
+                state.frame_energy = res.frame_energy;
             }
         }
     },
@@ -168,6 +170,8 @@ const store = new Vuex.Store({
                         resolve();
                     }
                 } else {
+                    state.ban_type[type_name].status = false;
+                    state.ban_type[type_name].time = null;
                     resolve();
                 }
             })

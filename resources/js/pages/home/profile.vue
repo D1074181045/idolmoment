@@ -210,6 +210,17 @@
                         <scene-icon name="donate"/>斗內
                     </button>
                 </div>
+                <div class="frame" v-if="teetee_info.teetee_name !== $route.params.name">
+                    <label>
+                        <input type="checkbox" v-model="frame" :disabled="!can_frame"/>
+                        攻擊時嫁禍給別人（花費 {{ NumberFormat(frame_energy) }} 精力{{ can_frame ? '' : '，目前精力不足' }}）
+                    </label>
+                    <template v-if="frame && can_frame">
+                        <input type="text" class="form-control" maxlength="12" v-model="frame_nickname"
+                               aria-label="嫁禍對象的暱稱" placeholder="對象的暱稱，留空則隨機"/>
+                        <p>這次會留下一條指向對方的假線索。每案只能嫁禍一次，被揪出來會失去更多名聲。</p>
+                    </template>
+                </div>
             </div>
         </div>
 
@@ -244,6 +255,8 @@ export default {
             profile_type: localStorage.profile_type ? localStorage.profile_type : 'details',
             opposite_loaded: false,
             title: null,
+            frame: false,
+            frame_nickname: '',
         }
     },
     components: {
@@ -256,7 +269,8 @@ export default {
     computed: {
         ...mapState([
             'api_prefix',
-            'teetee_info'
+            'teetee_info',
+            'frame_energy'
         ]),
         ...mapState({
             self_profile: 'profile',
@@ -265,7 +279,10 @@ export default {
         }),
         ...mapGetters([
             'NumberFormat',
-        ])
+        ]),
+        can_frame: function () {
+            return this.self_profile.energy > this.frame_energy;
+        }
     },
     mounted: function () {
         this.cool_down_rec({name: 'operating'});
@@ -344,9 +361,12 @@ export default {
             const url = `${this.api_prefix}/operating`;
             this.operating_ban.status = true;
 
+            const frame = this.frame && this.can_frame && (type === 'send-blade' || type === 'defame');
+
             axios.post(url, {
                 opposite_name: this.$route.params.name,
                 operating_type: type,
+                ...(frame ? {frame, frame_nickname: this.frame_nickname} : {})
             }).then((res) => {
                 if (res.status) {
                     this.cool_down_rec({name: 'operating', time: res.operating_time});
@@ -361,6 +381,11 @@ export default {
                             ...ability_changes(this.opposite_profile, opposite_ability, '對方')
                         ]
                     });
+                    if (frame) {
+                        this.play_scene({name: 'frame'});
+                        this.frame = false;
+                        this.frame_nickname = '';
+                    }
                     if (res.ability.opposite.graduate)
                         this.play_scene({name: 'graduate'});
 
@@ -373,7 +398,10 @@ export default {
 
                     this.information_list.push(res.information);
                 }
-            }).catch(() => {
+            }).catch((res) => {
+                if (frame && res && res.data)
+                    Swal.fire({title: '沒有成功', text: res.data.message, icon: 'error'});
+
                 this.load_my_profile().then(() => {
                     this.cool_down_rec({name: 'operating'});
                 });
@@ -392,5 +420,17 @@ export default {
 button.btn.btn-bottom {
     margin-bottom: 12px;
     margin-right: 3px;
+}
+.frame {
+    font-size: 14px;
+}
+
+.frame label {
+    margin: 0 0 6px;
+    cursor: pointer;
+}
+
+.frame p {
+    margin: 8px 0 0;
 }
 </style>

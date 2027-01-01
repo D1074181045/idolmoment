@@ -5,7 +5,8 @@ namespace App\Investigation;
 /**
  * 依真兇案發當下的狀態產生線索
  *
- * 線索一定符合真兇，也一定能排除至少一名嫌疑人。
+ * 真線索一定符合真兇，也一定能排除至少一名嫌疑人；
+ * 假線索則符合被嫁禍的人，並把真兇排除在外。
  */
 class ClueGenerator
 {
@@ -31,7 +32,9 @@ class ClueGenerator
         $remaining = array_keys($suspects);
 
         foreach ($clues as $clue) {
-            $remaining = array_intersect($remaining, $clue['matches']);
+            if (empty($clue['fake'])) {
+                $remaining = array_intersect($remaining, $clue['matches']);
+            }
         }
 
         $candidates = array_filter($this->candidates($suspects, $culprit), function ($clue) use ($known, $remaining) {
@@ -39,7 +42,39 @@ class ClueGenerator
                 && count(array_intersect($remaining, $clue['matches'])) < count($remaining);
         });
 
-        // 第一條線索盡量不要直接鎖定真兇，保留推理空間
+        return $this->choose($candidates, $clues);
+    }
+
+    /**
+     * 偽造一條指向別人的線索
+     *
+     * @param array $suspects
+     * @param string $culprit
+     * @param string $target 被嫁禍的人
+     * @param array $clues 已有的線索
+     * @return array|null 兩人沒有能區分的特徵時為 null
+     */
+    public function forge(array $suspects, string $culprit, string $target, array $clues = [])
+    {
+        $known = array_column($clues, 'type');
+
+        $clue = $this->choose(array_filter($this->candidates($suspects, $target), function ($clue) use ($known, $culprit) {
+            return !in_array($clue['type'], $known, true) && !in_array($culprit, $clue['matches'], true);
+        }), $clues);
+
+        return $clue ? $clue + ['fake' => true] : null;
+    }
+
+    /**
+     * 隨機選出一條線索
+     *
+     * @param array $candidates
+     * @param array $clues 已有的線索
+     * @return array|null
+     */
+    private function choose(array $candidates, array $clues)
+    {
+        // 第一條線索盡量不要直接鎖定一個人，保留推理空間
         if (empty($clues)) {
             $vague = array_filter($candidates, function ($clue) {
                 return count($clue['matches']) > 1;
@@ -51,7 +86,7 @@ class ClueGenerator
     }
 
     /**
-     * 所有符合真兇的線索
+     * 所有符合某位嫌疑人的線索
      *
      * @param array $suspects
      * @param string $culprit

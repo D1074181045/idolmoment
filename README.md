@@ -24,7 +24,7 @@
 - **即時通訊**：整合 **Laravel Reverb** + `laravel-echo` / `pusher-js` 的即時聊天室、解鎖通知與事件廣播（搭配 Redis Queue）
 - **管理後台（`/management`）**：會員、遊戲角色、遊戲資訊與聊天訊息管理
 - **其他**：`sitemap.xml`、繁體中文語系（`zh_TW`）、圖形驗證碼（`mews/captcha`）
-- **炎上搜查線**：被寄刀片或抹黑時自動立案，從線索推理真兇並開記者會指認（數值見 `config/investigation.php`）
+- **炎上搜查線**：被寄刀片或抹黑時自動立案，從線索推理真兇並開記者會指認；攻擊者可以嫁禍，貼貼可以作證（數值見 `config/investigation.php`）
 
 ## 技術架構與版本
 

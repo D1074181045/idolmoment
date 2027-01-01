@@ -16,6 +16,8 @@ import Signature from '~/components/scene/acts/Signature';
 import Teetee from '~/components/scene/acts/Teetee';
 import Debut from '~/components/scene/acts/Debut';
 import PressConference from '~/components/scene/acts/PressConference';
+import Frame from '~/components/scene/acts/Frame';
+import Testify from '~/components/scene/acts/Testify';
 
 /**
  * 每個功能對應的小劇場
@@ -59,6 +61,11 @@ export const scenes = {
     'case-wrong': {act: PressConference, backdrop: 'stage', title: '指認錯誤', text: '抓錯人了，真兇還在某處偷笑', props: {solved: false}},
     'received-caught': {act: PressConference, backdrop: 'stage', title: '被揪出來了', text: '未來一天都會掛著「黑粉」稱號', props: {received: true}},
     'received-framed': {act: PressConference, backdrop: 'stage', title: '被冤枉了', text: '大家都很同情你', props: {received: true, solved: false}},
+    'frame': {act: Frame, backdrop: 'storm', title: '嫁禍', text: '信上多了一個別人的印記'},
+    'received-scapegoat': {act: Frame, backdrop: 'storm', title: '嫁禍成功', text: '大家都指向了別人', props: {done: true}},
+    'testify': {act: Testify, backdrop: 'stage', title: '作證', text: '你為貼貼排除了一名嫌疑人'},
+    'received-testified': {act: Testify, backdrop: 'stage', title: '貼貼作證', text: '少了一名嫌疑人，離真相更近了', props: {received: true}},
+    'received-assist-solved': {act: Testify, backdrop: 'stage', title: '協助破案', text: '你的證詞派上用場了'},
 
     // 其他
     'debut': {act: Debut, backdrop: 'stage', title: '出道', text: '布幕拉開，屬於你的時刻開始了'},

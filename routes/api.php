@@ -42,6 +42,7 @@ Route::middleware(['refresh.token'])->group(function(){
     Route::post('like', [HomeController::class, 'like']);
     Route::get('cases', [CaseController::class, 'index']);
     Route::post('cases/{id}/accuse', [CaseController::class, 'accuse'])->whereNumber('id');
+    Route::post('cases/{id}/assist', [CaseController::class, 'assist'])->whereNumber('id');
     Route::post('email/send', [VerificationController::class, 'send']);
 });
 

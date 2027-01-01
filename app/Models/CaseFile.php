@@ -12,11 +12,11 @@ class CaseFile extends Model
 
     protected $fillable = [
         'victim', 'culprit', 'accused', 'status', 'suspects', 'attacks',
-        'losses', 'clues', 'expires_at', 'resolved_at'
+        'losses', 'clues', 'expires_at', 'resolved_at', 'framed', 'assistant', 'cleared'
     ];
 
-    // 真兇只能在後端使用，避免不小心回傳給前端
-    protected $hidden = ['culprit'];
+    // 真兇與嫁禍的對象只能在後端使用，避免不小心回傳給前端
+    protected $hidden = ['culprit', 'framed'];
 
     protected $casts = [
         'suspects' => 'array',
@@ -34,6 +34,19 @@ class CaseFile extends Model
      */
     public function Victim() {
         return $this->belongsTo('App\Models\GameInfo', 'victim', 'name');
+    }
+
+    /**
+     * 被害人的貼貼是否還能為此案作證
+     *
+     * @param string $assistant_name
+     * @return bool
+     */
+    public function can_assist(string $assistant_name) {
+        return $this->assistant === null
+            && !in_array($assistant_name, $this->suspects, true)
+            // 只剩兩人時再排除一人，等於直接公布真兇
+            && count($this->suspects) > 2;
     }
 
     /**

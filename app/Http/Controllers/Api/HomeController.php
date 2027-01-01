@@ -17,6 +17,7 @@ use App\Models\GameCharacter;
 use App\Models\Like;
 use App\Models\OwnCharacter;
 use Carbon\Carbon;
+use DomainException;
 use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -179,6 +180,22 @@ class HomeController extends Controller
         $operating_type = $request->post('operating_type');
         $opposite_before = $opposite_game_info->only(Detective::LOSS_KEYS);
 
+        $is_attack = in_array($operating_type, ['send-blade', 'defame'], true);
+        $frame = $is_attack && $request->boolean('frame');
+
+        if ($is_attack) {
+            try {
+                [$case, $fake_clue] = $detective->prepare(
+                    $opposite_game_info, $self_game_info, $frame, trim((string) $request->post('frame_nickname'))
+                );
+            } catch (DomainException $e) {
+                return response()->json([
+                    'status' => 0,
+                    'message' => '操作失敗，' . $e->getMessage()
+                ], 400);
+            }
+        }
+
         switch ($operating_type) {
             case 'send-blade':
                 if ($self_teetee_name === $opposite_name_encrypt) {
@@ -217,6 +234,10 @@ class HomeController extends Controller
                 ], 400);
         }
 
+        if ($frame) {
+            $self_game_info->energy -= config('investigation.frame_energy');
+        }
+
         $operating_time = $cool_down->update_operating(
             config("cooldown.operating.$operating_type")
         );
@@ -226,8 +247,16 @@ class HomeController extends Controller
 
         unset($operating);
 
-        if (in_array($operating_type, ['send-blade', 'defame'], true)) {
-            $detective->record($opposite_game_info, $self_game_info, $operating_type, $opposite_before);
+        if ($is_attack && $case) {
+            $case = $detective->record($case, $fake_clue, $opposite_game_info, $operating_type, $opposite_before);
+            $teetee = $detective->teetee($opposite_game_info);
+
+            if ($case->wasRecentlyCreated && $teetee && $case->can_assist($teetee->name)) {
+                event(new PromptEvent(
+                    $this->UserNameEncrypt2($teetee->name . '|' . $teetee->User->logged_at),
+                    'danger', "你的貼貼 $opposite_game_info->nickname 被攻擊了，到案件簿幫忙作證", 'teetee-attacked'
+                ));
+            }
         }
 
         // 存檔後才通知對方，避免對方重新載入時拿到舊資料
@@ -625,9 +654,10 @@ class HomeController extends Controller
      * 獲得自己的遊戲資料
      *
      * @param Request $request
+     * @param Detective $detective
      * @return JsonResponse
      */
-    public function my_profile(Request $request)
+    public function my_profile(Request $request, Detective $detective)
     {
         $user = $request->user();
 
@@ -664,6 +694,11 @@ class HomeController extends Controller
         $dislike_num = $self_game_info->LikeTypeNum('dislike');
         $open_cases = CaseFile::query()->open()->where('victim', $name)->count();
 
+        if ($teetee = $detective->teetee($self_game_info)) {
+            $open_cases += CaseFile::query()->open()->where('victim', $teetee->name)->get()
+                ->filter(fn ($case) => $case->can_assist($name))->count();
+        }
+
         $this->UserNameEncrypt($self_game_info);
 
         return response()->json([
@@ -676,6 +711,7 @@ class HomeController extends Controller
             'profile' => $self_game_info,
             'teetee_info' => $teetee_info,
             'open_cases' => $open_cases,
+            'frame_energy' => config('investigation.frame_energy'),
             'cool_down' => $self_cool_down,
         ]);
     }
